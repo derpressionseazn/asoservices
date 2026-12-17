@@ -49,17 +49,33 @@ export async function initBlink() {
     "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@latest/wasm"
   );
 
-  landmarker = await FaceLandmarker.createFromOptions(vision, {
-    baseOptions: {
-      modelAssetPath:
-        "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
-      delegate: "GPU"
-    },
+  const baseModelOptions = {
+    modelAssetPath:
+      "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task"
+  };
+  const commonOptions = {
     runningMode:         "VIDEO",
     numFaces:            1,
     outputFaceBlendshapes: false,
     outputFacialTransformationMatrixes: false
-  });
+  };
+
+  // GPU delegate is fastest, but some mobile browsers/WebGL contexts
+  // (notably a lot of Android WebViews and older iOS Safari builds)
+  // can't initialise it reliably — fall back to CPU rather than leaving
+  // the page stuck on "Loading face detection model…".
+  try {
+    landmarker = await FaceLandmarker.createFromOptions(vision, {
+      baseOptions: { ...baseModelOptions, delegate: "GPU" },
+      ...commonOptions
+    });
+  } catch (e) {
+    console.warn("GPU delegate failed, falling back to CPU:", e.message);
+    landmarker = await FaceLandmarker.createFromOptions(vision, {
+      baseOptions: { ...baseModelOptions, delegate: "CPU" },
+      ...commonOptions
+    });
+  }
 
   return landmarker;
 }

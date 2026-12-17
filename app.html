@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover"/>
   <title>In a Blink 👁</title>
   <link rel="stylesheet" href="css/style.css" />
 </head>
@@ -15,8 +15,9 @@
     <div class="center-box">
       <h1 class="logo">👁 In a Blink</h1>
       <p class="subtitle">Connecting to Google Drive…</p>
-      <div class="spinner"></div>
+      <div id="connect-spinner" class="spinner"></div>
       <p id="connect-status" class="status-text">Initialising…</p>
+      <button id="btn-google-signin" class="btn-primary" style="display:none;">Sign in with Google</button>
     </div>
   </div>
 
@@ -69,7 +70,6 @@
     <!-- HUD top bar -->
     <div id="hud-top">
       <span id="hud-index">1 / 20</span>
-      <span id="hud-date"></span>
       <span id="hud-blinks">👁 0 blinks</span>
     </div>
 
@@ -82,7 +82,10 @@
       </div>
     </div>
 
-    <!-- Caption / date overlay -->
+    <!-- Date taken, bottom-left -->
+    <div id="date-overlay"><span id="hud-date"></span></div>
+
+    <!-- Caption bar -->
     <div id="caption-bar">
       <span id="caption-text"></span>
     </div>

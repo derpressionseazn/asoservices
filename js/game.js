@@ -5,7 +5,7 @@
 
 import { initBlink, processFrame, resetBlink, setOnBlink, setOnEAR } from "./blink.js";
 import {
-  authenticate, listMedia, sortChronological,
+  authenticate, ensureGIS, listMedia, sortChronological,
   fetchFileBlob, thumbnailUrl, thumbnailUrlFallback,
   formatDate, isVideo, needsRefresh
 } from "./drive.js";
@@ -25,6 +25,8 @@ const screens = {
 };
 
 const connectStatus = document.getElementById("connect-status");
+const connectSpinner = document.getElementById("connect-spinner");
+const signInBtn     = document.getElementById("btn-google-signin");
 const loadingBar    = document.getElementById("loading-bar");
 const loadingText   = document.getElementById("loading-text");
 const countdownNum  = document.getElementById("countdown-number");
@@ -255,11 +257,71 @@ const photoStyle = document.createElement("style");
 photoStyle.textContent = `#photo-el { transition: opacity 0.3s ease; }`;
 document.head.appendChild(photoStyle);
 
+// ── Sign-in button → runs scanning once authenticated ─────────────────
+async function handleSignInClick() {
+  // No await before this point in the handler: requestAccessToken() must
+  // run inside the click's own call stack or mobile browsers will block
+  // (or silently detach) the popup, leaving the page stuck forever on
+  // "Opening Google sign-in…".
+  signInBtn.disabled = true;
+  signInBtn.textContent = "Opening Google sign-in…";
+  connectSpinner.style.display = "";
+  connectStatus.textContent = "Opening Google sign-in…";
+
+  try {
+    await authenticate();
+    connectStatus.textContent = "Signed in ✓ — scanning your photos…";
+    allFiles = await listMedia(n => {
+      connectStatus.textContent = `Found ${n} photos…`;
+    });
+  } catch (e) {
+    connectStatus.textContent = `⚠️ Auth error: ${e.message}`;
+    console.error(e);
+    connectSpinner.style.display = "none";
+    signInBtn.disabled = false;
+    signInBtn.textContent = "Sign in with Google";
+    signInBtn.style.display = "inline-block";
+    return;
+  }
+
+  if (allFiles.length === 0) {
+    connectStatus.textContent = "⚠️ No photos or videos found in the Drive folder.";
+    connectSpinner.style.display = "none";
+    return;
+  }
+
+  connectStatus.textContent = `Found ${allFiles.length} media files ✓`;
+  signInBtn.style.display = "none";
+
+  state = S.MENU;
+  showScreen("menu");
+  requestAnimationFrame(renderLoop);
+}
+
 // ── INIT ─────────────────────────────────────────────────────────────
 export async function init() {
   showScreen("connecting");
   setOnBlink(handleBlink);
   setOnEAR(handleEAR);
+
+  // Button listeners — wire these up unconditionally and early so they
+  // work regardless of how far the connecting sequence below gets.
+  document.getElementById("btn-start").addEventListener("click", async () => {
+    await loadPhotos(allFiles);
+    await runCountdown();
+    state = S.PLAYING;
+    photoIndex = 0;
+    blinkCount = 0;
+    resetBlink();
+    showScreen("playing");
+    showMedia(0);
+  });
+
+  document.getElementById("btn-restart").addEventListener("click", () => {
+    restartGame();
+  });
+
+  signInBtn.addEventListener("click", handleSignInClick);
 
   // 1 — Load MediaPipe model
   connectStatus.textContent = "Loading face detection model…";
@@ -282,45 +344,13 @@ export async function init() {
     return;
   }
 
-  // 3 — Google Drive auth
-  connectStatus.textContent = "Opening Google sign-in…";
-  try {
-    await authenticate();
-    connectStatus.textContent = "Signed in ✓ — scanning your photos…";
-    allFiles = await listMedia(n => {
-      connectStatus.textContent = `Found ${n} photos…`;
-    });
-  } catch (e) {
-    connectStatus.textContent = `⚠️ Auth error: ${e.message}`;
-    console.error(e);
-    return;
-  }
-
-  if (allFiles.length === 0) {
-    connectStatus.textContent = "⚠️ No photos or videos found in the Drive folder.";
-    return;
-  }
-
-  connectStatus.textContent = `Found ${allFiles.length} media files ✓`;
-
-  // 4 — Show menu & start render loop
-  state = S.MENU;
-  showScreen("menu");
-  requestAnimationFrame(renderLoop);
-
-  // 5 — Button listeners
-  document.getElementById("btn-start").addEventListener("click", async () => {
-    await loadPhotos(allFiles);
-    await runCountdown();
-    state = S.PLAYING;
-    photoIndex = 0;
-    blinkCount = 0;
-    resetBlink();
-    showScreen("playing");
-    showMedia(0);
-  });
-
-  document.getElementById("btn-restart").addEventListener("click", () => {
-    restartGame();
-  });
+  // 3 — Pre-warm Google Identity Services, then hand control to a real
+  // tap. Signing in automatically here (no gesture) is what causes the
+  // mobile hang: the popup never gets a chance to open, so the page just
+  // sits on "Opening Google sign-in…" forever.
+  connectStatus.textContent = "Preparing Google sign-in…";
+  await ensureGIS();
+  connectSpinner.style.display = "none";
+  connectStatus.textContent = "Tap below to connect your Google Drive";
+  signInBtn.style.display = "inline-block";
 }

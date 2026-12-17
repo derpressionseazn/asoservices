@@ -42,6 +42,20 @@ function waitForGIS() {
   });
 }
 
+// ── Pre-warm the GIS script load ──────────────────────────────────────
+// Call this during page init (not from a click handler) so that by the
+// time the user taps "Sign in with Google", requestAccessToken() can run
+// synchronously inside that click — no pending await in between.
+// Mobile browsers (iOS Safari/Chrome especially) are strict about this:
+// if the popup isn't opened directly inside the click's call stack, it
+// gets silently blocked and the page is left stuck waiting for a token
+// that will never arrive.
+let gisReadyPromise = null;
+export function ensureGIS() {
+  if (!gisReadyPromise) gisReadyPromise = waitForGIS();
+  return gisReadyPromise;
+}
+
 // ── Build (or reuse) the token client ────────────────────────────────
 function getTokenClient(callback) {
   // Always create a fresh client with the new callback
@@ -54,12 +68,21 @@ function getTokenClient(callback) {
 }
 
 // ── OAuth via Google Identity Services (implicit / token model) ──────
+// IMPORTANT: call this directly inside a click/tap handler, with
+// ensureGIS() already resolved beforehand (see game.js). Do not put an
+// await ahead of this call in the handler — some mobile browsers only
+// allow the sign-in popup when it's opened synchronously from the
+// gesture that triggered it.
 export function authenticate() {
-  return new Promise(async (resolve, reject) => {
-    // 1 — Wait for the GIS script to fully load
-    await waitForGIS();
+  return new Promise((resolve, reject) => {
+    if (!window.google || !window.google.accounts || !window.google.accounts.oauth2) {
+      reject(new Error(
+        "Google sign-in isn't ready yet — wait a moment and try again."
+      ));
+      return;
+    }
 
-    // 2 — Build client with callback wired up BEFORE requestToken()
+    // Build client with callback wired up BEFORE requestToken()
     const client = getTokenClient((resp) => {
       if (resp.error) {
         let msg = resp.error;

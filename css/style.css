@@ -14,11 +14,14 @@
 
 html, body {
   width: 100%; height: 100%;
+  height: 100dvh;
   background: var(--bg);
   color: var(--white);
   font-family: var(--font);
   overflow: hidden;
   user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
 
 /* ── Screens ──────────────────────────────────────────────────────── */
@@ -153,7 +156,7 @@ html, body {
 #hud-top {
   position: fixed; top: 0; left: 0; right: 0;
   display: flex; justify-content: space-between; align-items: center;
-  padding: 12px 20px;
+  padding: max(12px, env(safe-area-inset-top)) 20px 12px;
   background: linear-gradient(to bottom, rgba(0,0,0,0.75), transparent);
   font-size: 0.9rem; font-weight: 600;
   color: var(--white);
@@ -161,9 +164,23 @@ html, body {
 }
 #hud-blinks { color: var(--accent); }
 
+/* Date taken — bottom-left */
+#date-overlay {
+  position: fixed;
+  left: max(16px, env(safe-area-inset-left));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  color: var(--white);
+  font-size: 0.9rem; font-weight: 600;
+  text-shadow: 0 1px 6px rgba(0,0,0,0.85);
+  z-index: 11;
+  pointer-events: none;
+}
+
 /* PiP camera */
 #pip-wrap {
-  position: fixed; bottom: 60px; right: 16px;
+  position: fixed;
+  bottom: calc(60px + env(safe-area-inset-bottom));
+  right: max(16px, env(safe-area-inset-right));
   width: 200px;
   border-radius: 12px; overflow: hidden;
   border: 3px solid var(--green);
@@ -185,7 +202,7 @@ html, body {
 /* Caption bar */
 #caption-bar {
   position: fixed; bottom: 0; left: 0; right: 0;
-  padding: 12px 20px;
+  padding: 12px 20px calc(12px + env(safe-area-inset-bottom));
   background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
   font-size: 0.9rem; color: var(--dim);
   text-align: center;
@@ -198,4 +215,27 @@ html, body {
   .countdown-big { font-size: 6rem; }
   #pip-wrap { width: 130px; }
   #pip-canvas { width: 130px; height: 98px; }
+  .center-box { padding: 32px 24px; gap: 14px; }
+  .instructions { font-size: 0.88rem; line-height: 1.8; }
+  #hud-top, #caption-bar { font-size: 0.8rem; }
+  #date-overlay { font-size: 0.8rem; }
+  #btn-google-signin, .btn-primary { width: 100%; }
+}
+
+@media (max-width: 400px) {
+  .logo { font-size: 1.6rem; }
+  .countdown-big { font-size: 4.5rem; }
+  #pip-wrap { width: 100px; }
+  #pip-canvas { width: 100px; height: 75px; }
+  .center-box { padding: 24px 18px; max-width: 94%; }
+  .btn-primary { padding: 14px 24px; font-size: 1rem; }
+}
+
+@media (max-height: 480px) and (orientation: landscape) {
+  .center-box { padding: 18px 28px; gap: 10px; }
+  .logo { font-size: 1.6rem; }
+  .spinner { width: 32px; height: 32px; }
+  .countdown-big { font-size: 4rem; }
+  #pip-wrap { bottom: calc(8px + env(safe-area-inset-bottom)); width: 90px; }
+  #pip-canvas { width: 90px; height: 68px; }
 }
