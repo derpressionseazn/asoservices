@@ -5,7 +5,7 @@
 
 import { initBlink, processFrame, resetBlink, setOnBlink, setOnEAR } from "./blink.js";
 import {
-  authenticate, ensureGIS, listMedia, sortChronological,
+  authenticate, ensureGIS, listMedia, sortChronological, attachTakeoutDates,
   fetchFileBlob, thumbnailUrl, thumbnailUrlFallback,
   formatDate, isVideo, needsRefresh
 } from "./drive.js";
@@ -335,6 +335,12 @@ async function handleSignInClick() {
     connectStatus.textContent = "Signed in ✓ — scanning your photos…";
     allFiles = await listMedia(n => {
       connectStatus.textContent = `Found ${n} photos…`;
+    });
+
+    // Prefer real Takeout capture dates over Drive's upload timestamps,
+    // when a sidecar JSON is present (no-op if this isn't a Takeout export)
+    await attachTakeoutDates(allFiles, (done, total) => {
+      connectStatus.textContent = `Checking photo dates… (${done}/${total})`;
     });
   } catch (e) {
     connectStatus.textContent = `⚠️ Auth error: ${e.message}`;

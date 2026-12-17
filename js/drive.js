@@ -192,6 +192,98 @@ export async function listMedia(onProgress) {
   return files;
 }
 
+// ── Google Takeout sidecar JSON date matching ─────────────────────────
+// Google Photos Takeout exports often don't carry the real capture date
+// in the photo's own EXIF — Drive's createdTime/modifiedTime then just
+// reflect when the file was uploaded, not when it was taken. Takeout
+// instead writes a sidecar "<name>.json" per media file with a
+// photoTakenTime field. This finds and reads those sidecars so the real
+// date can take priority everywhere a date is used.
+
+// Takeout's sidecar naming has shifted across export versions, and it
+// truncates very long original filenames before appending the suffix.
+// Try the known patterns, in order of how common they are.
+function candidateSidecarNames(mediaName) {
+  const candidates = [`${mediaName}.json`, `${mediaName}.supplemental-metadata.json`];
+
+  const dot = mediaName.lastIndexOf(".");
+  if (dot > 0) {
+    const base = mediaName.slice(0, dot);
+    const ext  = mediaName.slice(dot);
+    if (base.length > 46) {
+      const truncated = base.slice(0, 46) + ext;
+      candidates.push(`${truncated}.json`, `${truncated}.supplemental-metadata.json`);
+    }
+  }
+  return candidates;
+}
+
+// Run a limited number of async jobs at once rather than all-at-once
+// (hundreds of simultaneous sidecar fetches would just get rate-limited)
+// or fully sequential (too slow for a large export).
+async function runLimited(items, limit, worker) {
+  let next = 0;
+  async function lane() {
+    while (next < items.length) {
+      const i = next++;
+      await worker(items[i], i);
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, lane));
+}
+
+// Finds each media file's Takeout sidecar (if any), reads it, and sets
+// file.takeoutTime (ISO string) from its photoTakenTime. Mutates and
+// returns the same array. Safe to call with no sidecars present — it's
+// just a no-op pass in that case.
+export async function attachTakeoutDates(mediaFiles, onProgress) {
+  // 1 — list every JSON file in the folder
+  const jsonByName = new Map();
+  let pageToken = null;
+  const q = encodeURIComponent(
+    `'${FOLDER_ID}' in parents and mimeType='application/json' and trashed=false`
+  );
+  const fields = encodeURIComponent("nextPageToken,files(id,name)");
+  do {
+    const pageParam = pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : "";
+    const url = `https://www.googleapis.com/drive/v3/files?q=${q}&fields=${fields}&pageSize=1000${pageParam}`;
+    const data = await gFetch(url);
+    for (const f of data.files || []) jsonByName.set(f.name, f.id);
+    pageToken = data.nextPageToken || null;
+  } while (pageToken);
+
+  if (jsonByName.size === 0) return mediaFiles; // no Takeout sidecars here — nothing to do
+
+  // 2 — for each media file, find + read its matching sidecar
+  let done = 0;
+  await runLimited(mediaFiles, 8, async (f) => {
+    try {
+      for (const candidate of candidateSidecarNames(f.name)) {
+        const jsonId = jsonByName.get(candidate);
+        if (!jsonId) continue;
+
+        const res = await fetch(
+          `https://www.googleapis.com/drive/v3/files/${jsonId}?alt=media`,
+          { headers: { Authorization: `Bearer ${accessToken}` } }
+        );
+        if (!res.ok) continue;
+
+        const meta = await res.json();
+        const ts = meta.photoTakenTime?.timestamp;
+        if (ts) f.takeoutTime = new Date(parseInt(ts, 10) * 1000).toISOString();
+        break;
+      }
+    } catch (e) {
+      console.warn(`[drive] couldn't read Takeout sidecar for "${f.name}": ${e.message}`);
+    } finally {
+      done++;
+      if (onProgress) onProgress(done, mediaFiles.length);
+    }
+  });
+
+  return mediaFiles;
+}
+
 // ── Fisher-Yates shuffle ─────────────────────────────────────────────
 function shuffle(arr) {
   const a = [...arr];
@@ -205,8 +297,8 @@ function shuffle(arr) {
 // ── Sort files chronologically (oldest first) by when the photo was taken ──
 export function sortChronological(files) {
   return [...files].sort((a, b) => {
-    const da = new Date(a.createdTime || a.modifiedTime || 0).getTime();
-    const db = new Date(b.createdTime || b.modifiedTime || 0).getTime();
+    const da = new Date(a.takeoutTime || a.createdTime || a.modifiedTime || 0).getTime();
+    const db = new Date(b.takeoutTime || b.createdTime || b.modifiedTime || 0).getTime();
     return da - db;
   });
 }
@@ -237,9 +329,11 @@ export function thumbnailUrlFallback(fileId, size = 1200) {
   return `https://drive.google.com/thumbnail?id=${fileId}&sz=w${size}&access_token=${accessToken}`;
 }
 
-// ── Format a Drive timestamp to readable date ────────────────────────
+// ── Format a timestamp to readable date ──────────────────────────────
+// Prefers the real Takeout-sourced capture date (see attachTakeoutDates)
+// over Drive's createdTime/modifiedTime, which are just upload times.
 export function formatDate(file) {
-  const raw = file.createdTime || file.modifiedTime;
+  const raw = file.takeoutTime || file.createdTime || file.modifiedTime;
   if (!raw) return "";
   return new Date(raw).toLocaleDateString("en-US", {
     year: "numeric",
