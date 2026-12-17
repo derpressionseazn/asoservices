@@ -64,6 +64,16 @@ function showScreen(name) {
   });
 }
 
+// ── Advance to the next photo (shared by blink + tap/click) ──────────
+function advanceMedia() {
+  photoIndex++;
+  if (photoIndex >= photoList.length) {
+    endGame();
+  } else {
+    showMedia(photoIndex);
+  }
+}
+
 // ── Blink callback ───────────────────────────────────────────────────
 function handleBlink() {
   if (state !== S.PLAYING) return;
@@ -76,13 +86,13 @@ function handleBlink() {
   clearTimeout(flashTimer);
   flashTimer = setTimeout(() => blinkFlash.classList.remove("flash"), 120);
 
-  // Advance photo
-  photoIndex++;
-  if (photoIndex >= photoList.length) {
-    endGame();
-  } else {
-    showMedia(photoIndex);
-  }
+  advanceMedia();
+}
+
+// ── Tap/click callback — same advance, no blink count/flash ──────────
+function handleTapAdvance() {
+  if (state !== S.PLAYING) return;
+  advanceMedia();
 }
 
 // ── EAR callback ─────────────────────────────────────────────────────
@@ -113,17 +123,56 @@ function renderLoop(nowMs) {
   }
 }
 
-// ── Load an image with fallback thumbnail URL ────────────────────────
-function loadImageSrc(imgEl, primaryUrl, fallbackUrl) {
-  return new Promise((resolve) => {
-    imgEl.onload  = () => resolve(true);
-    imgEl.onerror = () => {
-      // try fallback
-      imgEl.onerror = () => resolve(false);
-      imgEl.src = fallbackUrl;
-    };
-    imgEl.src = primaryUrl;
+// ── Reject a promise if it hasn't settled within `ms` ──────────────────
+function withTimeout(promise, ms) {
+  return new Promise((resolve, reject) => {
+    const t = setTimeout(() => reject(new Error(`timed out after ${ms}ms`)), ms);
+    promise.then(
+      (v) => { clearTimeout(t); resolve(v); },
+      (e) => { clearTimeout(t); reject(e); }
+    );
   });
+}
+
+// ── Probe whether a URL actually loads, without touching the visible
+// <img> (avoids flashing a broken-image icon mid-fallback) ────────────
+function probeImageUrl(url) {
+  return new Promise((resolve, reject) => {
+    const probe = new Image();
+    probe.onload  = () => resolve(url);
+    probe.onerror = () => reject(new Error("image failed to load"));
+    probe.src = url;
+  });
+}
+
+let lastPhotoBlobUrl = null;
+
+// ── Resolve a displayable URL for a photo, most-reliable method first ─
+// 1) Authenticated fetch → blob (same method videos already use — the
+//    officially-supported way to read a private Drive file, so errors
+//    surface as real HTTP failures instead of a silently-stuck <img>).
+// 2) The fast CDN thumbnail link, timeout-guarded (this is what was
+//    hanging forever on some mobile browsers — now it either works
+//    within the timeout or we move on).
+// 3) The older fallback CDN thumbnail link, same guard.
+// Returns null if every method failed.
+async function resolveImageUrl(item) {
+  try {
+    return await withTimeout(fetchFileBlob(item.id), 10000);
+  } catch (e) {
+    console.warn(`[photo] blob fetch failed for "${item.name}": ${e.message}`);
+  }
+  try {
+    return await withTimeout(probeImageUrl(item.primaryUrl), 6000);
+  } catch (e) {
+    console.warn(`[photo] primary thumbnail failed for "${item.name}": ${e.message}`);
+  }
+  try {
+    return await withTimeout(probeImageUrl(item.fallbackUrl), 6000);
+  } catch (e) {
+    console.warn(`[photo] fallback thumbnail failed for "${item.name}": ${e.message}`);
+  }
+  return null;
 }
 
 // ── Display photo/video at given index ───────────────────────────────
@@ -141,15 +190,28 @@ async function showMedia(idx) {
     videoEl.src = item.blobUrl;
     videoEl.currentTime = 0;
     videoEl.play().catch(() => {});
-  } else {
-    videoEl.pause();
-    videoEl.style.display = "none";
-    photoEl.style.display = "block";
-    photoEl.style.opacity = "0";
-
-    await loadImageSrc(photoEl, item.primaryUrl, item.fallbackUrl);
-    photoEl.style.opacity = "1";
+    return;
   }
+
+  videoEl.pause();
+  videoEl.style.display = "none";
+  photoEl.style.display = "block";
+  photoEl.style.opacity = "0";
+
+  const url = await resolveImageUrl(item);
+
+  if (url === null) {
+    console.warn(`[photo] giving up on "${item.name}" — skipping`);
+    captionText.textContent = `${item.name || "photo"} — couldn't load, skipping…`;
+    if (idx === photoIndex) advanceMedia(); // don't advance twice if the user already moved on
+    return;
+  }
+
+  if (lastPhotoBlobUrl) { URL.revokeObjectURL(lastPhotoBlobUrl); lastPhotoBlobUrl = null; }
+  if (url.startsWith("blob:")) lastPhotoBlobUrl = url;
+
+  photoEl.src = url;
+  photoEl.style.opacity = "1";
 }
 
 // ── Start webcam ─────────────────────────────────────────────────────
@@ -322,6 +384,9 @@ export async function init() {
   });
 
   signInBtn.addEventListener("click", handleSignInClick);
+
+  // Tap/click the photo itself to advance, in addition to blinking
+  document.getElementById("media-container").addEventListener("click", handleTapAdvance);
 
   // 1 — Load MediaPipe model
   connectStatus.textContent = "Loading face detection model…";
