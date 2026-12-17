@@ -11,13 +11,25 @@ const SCOPES       = "https://www.googleapis.com/auth/drive.readonly";
 const FOLDER_ID    = "1qNnq_LAH4CWvE8_zVZ0XJ3TWZ-9SVcCO";
 const TOTAL_PHOTOS = 20;
 
-const IMAGE_MIMES = new Set([
-  "image/jpeg", "image/png", "image/webp", "image/gif",
-  "image/heic", "image/heif"
-]);
-const VIDEO_MIMES = new Set([
-  "video/mp4", "video/quicktime", "video/x-m4v"
-]);
+// NOTE: we classify files by filename extension, not by Drive's reported
+// mimeType. Drive doesn't reliably assign a mimeType to every upload —
+// confirmed by testing against the real folder: Google Photos Takeout's
+// ".supplemental-metadata.json" sidecar files showed up in Drive's own UI
+// as type "Unknown" rather than application/json. A server-side
+// mimeType='application/json' filter silently matched zero files because
+// of this, which is why Takeout-sourced dates were never being found.
+// Extensions are far more reliable since we control what gets uploaded.
+const IMAGE_EXTS = new Set(["jpg", "jpeg", "png", "webp", "gif", "heic", "heif"]);
+const VIDEO_EXTS = new Set(["mp4", "mov", "m4v"]);
+
+function extOf(name) {
+  const dot = name.lastIndexOf(".");
+  return dot === -1 ? "" : name.slice(dot + 1).toLowerCase();
+}
+
+function isJsonName(name) {
+  return name.toLowerCase().endsWith(".json");
+}
 
 let accessToken = null;
 let tokenExpiry = 0;
@@ -160,16 +172,16 @@ async function gFetch(url) {
   return res.json();
 }
 
-// ── List all image + video files in the folder ────────────────────────
-export async function listMedia(onProgress) {
+// ── List every file in the folder once, with no mimeType filter ───────
+// (see note above IMAGE_EXTS/VIDEO_EXTS on why we don't filter by
+// mimeType server-side). Cached so attachTakeoutDates() can reuse the
+// same listing instead of re-scanning the whole folder a second time.
+let lastFolderListing = null;
+
+async function listFolderContents() {
   const files = [];
   let pageToken = null;
-  const mimes = [...IMAGE_MIMES, ...VIDEO_MIMES]
-    .map((m) => `mimeType='${m}'`)
-    .join(" or ");
-  const q = encodeURIComponent(
-    `'${FOLDER_ID}' in parents and (${mimes}) and trashed=false`
-  );
+  const q = encodeURIComponent(`'${FOLDER_ID}' in parents and trashed=false`);
   const fields = encodeURIComponent(
     "nextPageToken,files(id,name,mimeType,createdTime,modifiedTime,thumbnailLink,size)"
   );
@@ -178,18 +190,30 @@ export async function listMedia(onProgress) {
     const pageParam = pageToken
       ? `&pageToken=${encodeURIComponent(pageToken)}`
       : "";
-    const url = `https://www.googleapis.com/drive/v3/files?q=${q}&fields=${fields}&pageSize=100${pageParam}`;
+    const url = `https://www.googleapis.com/drive/v3/files?q=${q}&fields=${fields}&pageSize=1000${pageParam}`;
     const data = await gFetch(url);
 
     for (const f of data.files || []) {
       files.push(f);
     }
-    if (onProgress) onProgress(files.length);
     pageToken = data.nextPageToken || null;
     console.log(`[drive] fetched page — total so far: ${files.length}`);
   } while (pageToken);
 
+  lastFolderListing = files;
   return files;
+}
+
+// ── List all image + video files in the folder ────────────────────────
+export async function listMedia(onProgress) {
+  const all = await listFolderContents();
+  const media = all.filter((f) => {
+    const ext = extOf(f.name);
+    return IMAGE_EXTS.has(ext) || VIDEO_EXTS.has(ext);
+  });
+  if (onProgress) onProgress(media.length);
+  console.log(`[drive] classified ${media.length} media files out of ${all.length} total`);
+  return media;
 }
 
 // ── Google Takeout sidecar JSON date matching ─────────────────────────
@@ -237,20 +261,15 @@ async function runLimited(items, limit, worker) {
 // returns the same array. Safe to call with no sidecars present — it's
 // just a no-op pass in that case.
 export async function attachTakeoutDates(mediaFiles, onProgress) {
-  // 1 — list every JSON file in the folder
+  // 1 — find every JSON sidecar in the folder, by filename (not mimeType —
+  // Drive doesn't reliably tag these as application/json on upload; see
+  // the note above IMAGE_EXTS/VIDEO_EXTS). Reuse the listing listMedia()
+  // already fetched instead of re-scanning the whole folder again.
+  const all = lastFolderListing || (await listFolderContents());
   const jsonByName = new Map();
-  let pageToken = null;
-  const q = encodeURIComponent(
-    `'${FOLDER_ID}' in parents and mimeType='application/json' and trashed=false`
-  );
-  const fields = encodeURIComponent("nextPageToken,files(id,name)");
-  do {
-    const pageParam = pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : "";
-    const url = `https://www.googleapis.com/drive/v3/files?q=${q}&fields=${fields}&pageSize=1000${pageParam}`;
-    const data = await gFetch(url);
-    for (const f of data.files || []) jsonByName.set(f.name, f.id);
-    pageToken = data.nextPageToken || null;
-  } while (pageToken);
+  for (const f of all) {
+    if (isJsonName(f.name)) jsonByName.set(f.name, f.id);
+  }
 
   if (jsonByName.size === 0) return mediaFiles; // no Takeout sidecars here — nothing to do
 
@@ -343,8 +362,9 @@ export function formatDate(file) {
 }
 
 // ── Is this file a video? ────────────────────────────────────────────
-export function isVideo(mimeType) {
-  return VIDEO_MIMES.has(mimeType);
+// Takes the filename (not mimeType — see note above IMAGE_EXTS/VIDEO_EXTS).
+export function isVideo(name) {
+  return VIDEO_EXTS.has(extOf(name || ""));
 }
 
 // ── Expose token for debug ────────────────────────────────────────────

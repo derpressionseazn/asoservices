@@ -147,21 +147,19 @@ function probeImageUrl(url) {
 
 let lastPhotoBlobUrl = null;
 
-// ── Resolve a displayable URL for a photo, most-reliable method first ─
-// 1) Authenticated fetch → blob (same method videos already use — the
-//    officially-supported way to read a private Drive file, so errors
-//    surface as real HTTP failures instead of a silently-stuck <img>).
-// 2) The fast CDN thumbnail link, timeout-guarded (this is what was
-//    hanging forever on some mobile browsers — now it either works
-//    within the timeout or we move on).
-// 3) The older fallback CDN thumbnail link, same guard.
+const HEIC_MIMES = new Set(["image/heic", "image/heif"]);
+
+// ── Resolve a displayable URL for a photo ─────────────────────────────
+// 1) The CDN thumbnail link, timeout-guarded. This is the fast path AND
+//    the only one that transcodes HEIC/HEIF to JPEG server-side — most
+//    browsers besides Safari can't render HEIC in an <img> at all, so
+//    this has to come first or HEIC photos just show as broken images.
+// 2) The older fallback CDN thumbnail link, same guard.
+// 3) Last resort: the original file itself, authenticated (reliable,
+//    but heavier, and useless for HEIC/HEIF — skip it for those so we
+//    don't hand the browser bytes it can't decode anyway).
 // Returns null if every method failed.
 async function resolveImageUrl(item) {
-  try {
-    return await withTimeout(fetchFileBlob(item.id), 10000);
-  } catch (e) {
-    console.warn(`[photo] blob fetch failed for "${item.name}": ${e.message}`);
-  }
   try {
     return await withTimeout(probeImageUrl(item.primaryUrl), 6000);
   } catch (e) {
@@ -171,6 +169,15 @@ async function resolveImageUrl(item) {
     return await withTimeout(probeImageUrl(item.fallbackUrl), 6000);
   } catch (e) {
     console.warn(`[photo] fallback thumbnail failed for "${item.name}": ${e.message}`);
+  }
+  if (HEIC_MIMES.has(item.mimeType)) {
+    console.warn(`[photo] both thumbnails failed for HEIC/HEIF "${item.name}" — skipping raw fetch, most browsers can't render it`);
+    return null;
+  }
+  try {
+    return await withTimeout(fetchFileBlob(item.id), 10000);
+  } catch (e) {
+    console.warn(`[photo] blob fetch failed for "${item.name}": ${e.message}`);
   }
   return null;
 }
@@ -184,9 +191,28 @@ async function showMedia(idx) {
   hudDate.textContent     = item.date || "";
   captionText.textContent = item.name || "";
 
-  if (isVideo(item.mimeType)) {
+  if (isVideo(item.name)) {
     photoEl.style.display  = "none";
     videoEl.style.display  = "block";
+    videoEl.poster = item.posterUrl || "";
+
+    // Videos are fetched lazily, right when they're about to be shown
+    // (not eagerly during the loading screen — see loadPhotos) — a slow
+    // or large video used to be able to hang the whole loading screen
+    // indefinitely with no timeout at all. Cache the resolved blob on
+    // the item so replays / Play Again don't re-fetch it.
+    if (!item.blobUrl) {
+      videoEl.src = "";
+      try {
+        item.blobUrl = await withTimeout(fetchFileBlob(item.id), 12000);
+      } catch (e) {
+        console.warn(`[video] failed to load "${item.name}": ${e.message}`);
+        captionText.textContent = `${item.name || "video"} — couldn't load, skipping…`;
+        if (idx === photoIndex) advanceMedia(); // don't advance twice if the user already moved on
+        return;
+      }
+    }
+
     videoEl.src = item.blobUrl;
     videoEl.currentTime = 0;
     videoEl.play().catch(() => {});
@@ -257,13 +283,17 @@ async function loadPhotos(files) {
     loadingText.textContent = `${i} / ${picked.length}`;
 
     try {
-      if (isVideo(f.mimeType)) {
-        // Videos: download as blob so they play properly
-        const blobUrl = await fetchFileBlob(f.id);
+      if (isVideo(f.name)) {
+        // Videos: don't fetch the blob here — a slow/large video used to
+        // block this whole loading screen indefinitely with no timeout
+        // guard at all (the exact mobile freeze: "the first image is a
+        // video, and that is causing a problem"). Just record a poster
+        // frame now; the actual video is fetched lazily, with a timeout,
+        // right when it's about to be shown (see showMedia).
         photoList.push({
           id: f.id, name: f.name, mimeType: f.mimeType,
-          date: formatDate(f), blobUrl,
-          primaryUrl: blobUrl, fallbackUrl: blobUrl
+          date: formatDate(f), blobUrl: null,
+          posterUrl: thumbnailUrl(f.id, 1280)
         });
       } else {
         // Images: use Drive CDN thumbnail — instant, no download
