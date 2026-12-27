@@ -1,0 +1,359 @@
+import * as THREE from 'three';
+import { toon, flat, canvasTexture } from './materials.js';
+import { ease } from './anim.js';
+import { merge, ball, lock, hairCap } from './geometry.js';
+import { drawFace } from './face.js';
+
+const HEAD_R = 0.46;
+const HEAD_SCALE = [0.92, 1.06, 0.95];
+const GOLD = 0xe3b23c;
+
+// ---------- hair: one distinct silhouette each ----------
+
+const mirror = (fn) => [-1, 1].flatMap(fn);
+
+const HAIR = {
+  /** Choppy dark-blue bob with a heavy side-swept fringe. */
+  rae: () => ({
+    base: [
+      hairCap(0.5, 1.5),
+      ball(0.46, [0, -0.02, -0.16], [1.06, 1.1, 0.8]),
+      ...mirror((s) => [
+        lock([[s * 0.1, 0.46, 0.05], [s * 0.42, 0.26, 0.16], [s * 0.5, -0.1, 0.14], [s * 0.41, -0.47, 0.2]], 0.15, 0.05),
+        lock([[s * 0.1, 0.44, -0.1], [s * 0.47, 0.2, 0], [s * 0.55, -0.15, -0.02], [s * 0.53, -0.52, 0.04]], 0.15, 0.04),
+      ]),
+      lock([[-0.16, 0.45, 0.16], [0.08, 0.41, 0.36], [0.27, 0.27, 0.39], [0.43, 0.02, 0.28]], 0.13, 0.04),
+    ],
+    shine: [
+      lock([[-0.18, 0.47, 0.17], [0.0, 0.46, 0.35], [0.18, 0.36, 0.42], [0.37, 0.14, 0.36]], 0.055, 0.02),
+      lock([[-0.16, 0.45, 0.14], [-0.34, 0.33, 0.29], [-0.45, 0.08, 0.27], [-0.46, -0.3, 0.27]], 0.05, 0.02),
+    ],
+  }),
+
+  /** Long, black and wavy, well past the shoulders. */
+  ashley: () => {
+    const wave = (s, x, z, r, phase, drop = 1.12) => {
+      const pts = [[s * 0.05, 0.46, 0.06], [s * (x - 0.08), 0.28, z + 0.05]];
+      for (let i = 0; i < 6; i++) {
+        pts.push([s * (x + 0.085 * Math.sin(i * 1.75 + phase)), 0.05 - (i * drop) / 5, z + 0.05 * Math.cos(i * 1.75 + phase)]);
+      }
+      return lock(pts, r, r * 0.45);
+    };
+    return {
+      base: [
+        hairCap(0.505, 1.5),
+        ball(0.47, [0, -0.05, -0.17], [1.05, 1.15, 0.8]),
+        ...mirror((s) => [wave(s, 0.47, 0.13, 0.13, 0), wave(s, 0.55, 0, 0.14, 1.3), wave(s, 0.44, -0.12, 0.16, 2.4)]),
+        lock([[0.08, 0.46, 0.14], [-0.14, 0.43, 0.32], [-0.33, 0.25, 0.32], [-0.45, 0, 0.22]], 0.1, 0.05),
+        lock([[0.08, 0.46, 0.14], [0.24, 0.41, 0.27], [0.38, 0.22, 0.27], [0.45, 0, 0.21]], 0.1, 0.05),
+      ],
+      shine: mirror((s) => [wave(s, 0.5, 0.21, 0.045, 0.3, 0.95), wave(s, 0.62, 0.09, 0.04, 1.6, 0.9)]),
+    };
+  },
+
+  /** Red updo: a full fringe and a loose bun, so the earrings show. */
+  gretchen: () => ({
+    base: [
+      hairCap(0.505, 1.55),
+      ball(0.45, [0, 0.05, -0.17], [1.05, 1, 0.8]),
+      ball(0.24, [0.03, 0.63, -0.1], [1.15, 0.92, 1]),
+      lock([[-0.13, 0.62, 0.02], [0.02, 0.78, 0.08], [0.2, 0.68, 0.06], [0.23, 0.55, 0.02]], 0.08, 0.05),
+      ...[-0.3, -0.17, -0.04, 0.1, 0.23].map((x, i) => lock([[0.04, 0.48, 0.12], [x * 0.7, 0.43, 0.32], [x * 1.08, 0.3, 0.41], [x * 1.22 + 0.02, 0.17 + (i % 2) * 0.03, 0.42]], 0.085, 0.03)),
+      ...mirror((s) => [lock([[s * 0.24, 0.36, 0.26], [s * 0.42, 0.16, 0.2], [s * 0.4, -0.06, 0.22], [s * 0.46, -0.26, 0.2]], 0.045, 0.015)]),
+    ],
+    shine: [
+      lock([[-0.16, 0.6, 0.08], [-0.02, 0.72, 0.13], [0.14, 0.66, 0.13]], 0.035, 0.02),
+      lock([[0.04, 0.49, 0.17], [-0.07, 0.45, 0.35], [-0.12, 0.33, 0.44], [-0.13, 0.22, 0.46]], 0.035, 0.015),
+      lock([[0.04, 0.49, 0.17], [0.13, 0.44, 0.35], [0.2, 0.32, 0.42], [0.23, 0.21, 0.43]], 0.035, 0.015),
+    ],
+  }),
+
+  /** Long, straight and brown with a middle part. */
+  tara: () => {
+    const fall = (s, x, z, r, end) => lock([[s * 0.02, 0.48, 0.12], [s * 0.24, 0.41, z + 0.08], [s * x, 0.14, z + 0.03], [s * (x + 0.03), -0.4, z], [s * (x - 0.01), end, z + 0.02]], r, r * 0.55);
+    return {
+      base: [
+        hairCap(0.505, 1.5),
+        ball(0.47, [0, -0.05, -0.17], [1.04, 1.15, 0.8]),
+        ...mirror((s) => [fall(s, 0.42, 0.17, 0.12, -1.02), fall(s, 0.5, 0.05, 0.13, -1.12), fall(s, 0.46, -0.1, 0.16, -1.16)]),
+      ],
+      shine: mirror((s) => [fall(s, 0.4, 0.26, 0.022, -0.92), fall(s, 0.48, 0.235, 0.02, -0.98), fall(s, 0.56, 0.15, 0.022, -1.02), fall(s, 0.6, 0.08, 0.018, -0.95)]),
+    };
+  },
+};
+
+// ---------- arms ----------
+
+/** Rae's sleeves: bands, a rose, a swallow, a snake, stars and dotwork. */
+function tattooTexture(skin) {
+  // The canvas matches the arm's real proportions: 512 around, 400 along.
+  return canvasTexture(512, 400, (c, w, h) => {
+    const ink = '#1d2b45';
+    c.fillStyle = `#${skin.toString(16).padStart(6, '0')}`;
+    c.fillRect(0, 0, w, h);
+    c.lineCap = c.lineJoin = 'round';
+    c.strokeStyle = c.fillStyle = ink;
+    const band = (y, t) => c.fillRect(0, y, w, t);
+    const star = (x, y, r) => {
+      c.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const a = (i * Math.PI) / 5 - Math.PI / 2;
+        const q = i % 2 ? r * 0.42 : r;
+        c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q);
+      }
+      c.closePath(); c.fill();
+    };
+    const rose = (x, y, r) => {
+      c.fillStyle = '#3f7050';
+      for (const s of [-1, 1]) { c.beginPath(); c.ellipse(x + s * r * 1.1, y + r * 0.75, r * 0.75, r * 0.34, s * 0.6, 0, 7); c.fill(); }
+      c.fillStyle = '#b52f45'; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
+      c.strokeStyle = ink; c.lineWidth = 6; c.stroke();
+      c.lineWidth = 5;
+      c.beginPath();
+      for (let a = 0; a < 11; a += 0.3) c.lineTo(x + Math.cos(a) * a * r * 0.075, y + Math.sin(a) * a * r * 0.075);
+      c.stroke();
+      c.fillStyle = ink;
+    };
+    const swallow = (x, y) => {
+      c.beginPath();
+      c.moveTo(x - 46, y - 20); c.quadraticCurveTo(x - 12, y - 24, x, y - 4); c.quadraticCurveTo(x + 12, y - 24, x + 46, y - 20);
+      c.quadraticCurveTo(x + 18, y - 2, x + 8, y + 14); c.lineTo(x + 15, y + 36); c.lineTo(x, y + 22); c.lineTo(x - 15, y + 36); c.lineTo(x - 8, y + 14);
+      c.quadraticCurveTo(x - 18, y - 2, x - 46, y - 20);
+      c.fill();
+    };
+    band(52, 11); band(70, 5);
+    c.lineWidth = 13;
+    c.beginPath();
+    for (let x = -10; x <= w + 10; x += 4) c.lineTo(x, 208 + Math.sin((x / w) * Math.PI * 8) * 15);
+    c.stroke();
+    // Motifs repeat around the arm so something always faces the camera.
+    for (const x of [0, 256]) {
+      rose(x + 64, 128, 36); swallow(x + 192, 122);
+      star(x + 128, 96, 13); star(x + 126, 160, 9);
+      swallow(x + 64, 278); rose(x + 192, 288, 36);
+      star(x + 128, 262, 13); star(x + 2, 262, 13);
+    }
+    for (let x = 8; x < w; x += 20) { c.beginPath(); c.arc(x, 342, 5, 0, 7); c.fill(); }
+    band(356, 12);
+  });
+}
+
+/** Capsule whose texture runs evenly from end to end. */
+function limb(r, length) {
+  const g = new THREE.CapsuleGeometry(r, length, 6, 18);
+  const { position, uv } = g.attributes;
+  const total = length + r * 2;
+  for (let i = 0; i < uv.count; i++) uv.setY(i, position.getY(i) / total + 0.5);
+  return g;
+}
+
+function buildArms(p, rig) {
+  const skin = toon(p.skin);
+  const bare = p.id === 'rae';
+  let upperMat = toon(p.color);
+  let foreMat = p.id === 'tara' ? skin : upperMat;
+  if (bare) {
+    upperMat = toon(0xffffff).clone();
+    upperMat.map = tattooTexture(p.skin);
+    foreMat = upperMat;
+  }
+  return [-1, 1].map((s) => {
+    const shoulder = new THREE.Group();
+    shoulder.position.set(s * 0.42, 0.33, 0);
+    const upper = new THREE.Mesh(limb(bare ? 0.125 : 0.115, 0.32), upperMat);
+    upper.position.set(s * 0.09, -0.2, 0.02);
+    upper.rotation.z = s * 0.38;
+    const elbow = new THREE.Group();
+    elbow.position.set(s * 0.18, -0.4, 0.04);
+    elbow.rotation.set(-1.0, 0, -s * 0.5);
+    const fore = new THREE.Mesh(limb(bare ? 0.112 : 0.1, 0.36), foreMat);
+    fore.position.y = -0.2;
+    const fingers = [-0.055, -0.018, 0.018, 0.055].map((x) => {
+      const g = new THREE.CapsuleGeometry(0.022, 0.08, 3, 6);
+      return g.translate(x, -0.56, 0.01);
+    });
+    const thumb = new THREE.CapsuleGeometry(0.024, 0.06, 3, 6).rotateZ(-s * 0.6).translate(-s * 0.1, -0.47, 0.02);
+    elbow.add(fore, new THREE.Mesh(merge([ball(0.088, [0, -0.46, 0], [1, 1.05, 0.65]), ...fingers, thumb]), skin));
+    if (p.id === 'tara' || p.id === 'ashley') { // bracelet
+      const band = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.016, 6, 18), toon(p.id === 'tara' ? GOLD : 0xdfe4ea));
+      band.rotation.x = Math.PI / 2;
+      band.position.y = -0.38;
+      elbow.add(band);
+    }
+    shoulder.add(upper, elbow);
+    rig.add(shoulder);
+    return shoulder;
+  });
+}
+
+function buildBody(p, rig) {
+  const profile = [[0.3, -0.75], [0.31, -0.35], [0.38, 0.0], [0.42, 0.2], [0.4, 0.34], [0.27, 0.45], [0.14, 0.5]];
+  const lathe = (pts) => new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), 28);
+  const torso = new THREE.Mesh(lathe(profile), toon(p.color));
+  torso.scale.z = 0.66;
+  const skin = toon(p.skin);
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.14, 0.34, 16), skin);
+  neck.position.y = 0.58;
+  rig.add(torso, neck);
+
+  // Skin above the neckline, so clothes read as clothes.
+  const cut = { rae: 0.52, tara: 0.42, ashley: 0.3, gretchen: 0.3 }[p.id];
+  const chest = new THREE.Mesh(ball(0.26, [0, 0.42, 0.085], [cut * 2, 0.8, 0.8]), skin);
+  rig.add(chest);
+
+  if (p.id === 'rae') { // tank-top straps
+    rig.add(new THREE.Mesh(merge([-1, 1].map((s) => lock([[s * 0.21, 0.24, 0.3], [s * 0.25, 0.42, 0.2], [s * 0.24, 0.5, 0], [s * 0.22, 0.4, -0.2]], 0.045, 0.045))), toon(p.color)));
+  } else if (p.id === 'gretchen') { // open cardigan over a cream top, with buttons
+    rig.add(new THREE.Mesh(ball(0.3, [0, 0.12, 0.085], [0.6, 1.05, 0.8]), toon(0xf3e6cf)));
+    rig.add(new THREE.Mesh(merge([0.1, -0.05, -0.2].map((y) => ball(0.026, [0.2, y, 0.265]))), toon(GOLD)));
+  } else if (p.id === 'ashley') { // knitted collar
+    const collar = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.05, 8, 22), toon(0x5a8bcb));
+    collar.rotation.x = Math.PI / 2 - 0.25;
+    collar.position.set(0, 0.5, 0.03);
+    rig.add(collar);
+  } else { // pendant
+    const chain = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.011, 6, 24), toon(GOLD));
+    chain.rotation.x = Math.PI / 2 - 0.75;
+    chain.position.set(0, 0.44, 0.13);
+    rig.add(chain, new THREE.Mesh(ball(0.036, [0, 0.31, 0.29], [1, 1.3, 0.6]), toon(0x39b6a6)));
+  }
+  return torso;
+}
+
+function buildHead(p) {
+  const skull = new THREE.Group();
+  const skin = toon(p.skin);
+  skull.add(new THREE.Mesh(merge([
+    ball(HEAD_R, [0, 0, 0], HEAD_SCALE),
+    ball(0.2, [0, -0.33, 0.13], [1.15, 0.75, 1]), // jaw and chin
+    ball(0.048, [0, -0.1, 0.455], [0.9, 0.95, 0.9]), // nose tip
+    ...mirror((s) => [ball(0.085, [s * 0.425, -0.03, 0], [0.5, 1, 0.8])]),
+  ]), skin));
+
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 384;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(1.5, 1.5);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  const face = new THREE.Mesh(
+    new THREE.SphereGeometry(HEAD_R * 1.012, 24, 20, Math.PI / 2 - 0.95, 1.9, Math.PI / 2 - 0.92, 1.9),
+    new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }),
+  );
+  face.scale.set(...HEAD_SCALE);
+  skull.add(face);
+
+  const hair = HAIR[p.id]();
+  skull.add(new THREE.Mesh(merge(hair.base), toon(p.hair)), new THREE.Mesh(merge(hair.shine), toon(p.shine)));
+
+  const earrings = [];
+  if (p.id === 'gretchen') {
+    const rims = [-1, 1].map((s) => new THREE.TorusGeometry(0.122, 0.017, 8, 26).rotateY(s * 0.24).translate(s * 0.152, 0.035, 0.45));
+    const bridge = lock([[-0.04, 0.05, 0.49], [0, 0.065, 0.5], [0.04, 0.05, 0.49]], 0.016, 0.016);
+    const temples = [-1, 1].map((s) => lock([[s * 0.27, 0.06, 0.41], [s * 0.37, 0.05, 0.28], [s * 0.43, 0.02, 0.06]], 0.016, 0.014));
+    skull.add(new THREE.Mesh(merge([...rims, bridge, ...temples]), toon(0x2c2230)));
+    for (const s of [-1, 1]) {
+      const g = new THREE.Group();
+      g.position.set(s * 0.47, -0.11, 0.1);
+      g.add(
+        new THREE.Mesh(merge([ball(0.028, [0, 0, 0]), ball(0.017, [0, -0.06, 0]), ball(0.017, [0, -0.105, 0]), new THREE.TorusGeometry(0.058, 0.014, 6, 18).translate(0, -0.18, 0)]), toon(GOLD)),
+        new THREE.Mesh(ball(0.046, [0, -0.3, 0], [0.85, 1.4, 0.85]), toon(0x1f9e92)),
+      );
+      skull.add(g);
+      earrings.push(g);
+    }
+  } else if (p.id === 'rae') { // brow stud and nose ring
+    skull.add(new THREE.Mesh(merge([ball(0.016, [-0.26, 0.17, 0.4]), new THREE.TorusGeometry(0.024, 0.007, 6, 12).translate(0.04, -0.125, 0.47)]), toon(0xe6e9ee)));
+  }
+  return { skull, ctx, tex, earrings };
+}
+
+export function createCharacter(profile, tweens) {
+  const root = new THREE.Group();
+  const pose = new THREE.Group(); // how they sit: leaning back, side seats turned to the table
+  const rig = new THREE.Group(); // animated; root and pose stay put
+  const turn = { 1: 0.4, 2: 0.12, 3: -0.12, 4: -0.4 }[profile.seat];
+  pose.rotation.set(-0.5, turn, 0, 'YXZ');
+  root.add(pose);
+  pose.add(rig);
+
+  const torso = buildBody(profile, rig);
+  const arms = buildArms(profile, rig);
+  const head = new THREE.Group();
+  head.position.set(0, 0.98, 0.03);
+  const { skull, ctx, tex, earrings } = buildHead(profile);
+  head.add(skull);
+  rig.add(head);
+
+  const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.7, 20), flat(0x000000).clone());
+  shadow.material.transparent = true;
+  shadow.material.opacity = 0.16;
+  shadow.rotation.x = -Math.PI / 2;
+  shadow.position.y = -1.88;
+  root.add(shadow);
+
+  let mood = 'neutral';
+  let moodToken = 0;
+  let talkUntil = 0;
+  let nextBlink = 1500 + Math.random() * 3000;
+  let shown = '';
+  const paint = (blink, talk) => {
+    const key = `${mood}${blink}${talk}`;
+    if (key === shown) return; // only touch the texture when the face changes
+    shown = key;
+    drawFace(ctx, profile, mood, { blink, talk });
+    tex.needsUpdate = true;
+  };
+
+  const api = {
+    root,
+    setMood(next, ms = 0) {
+      const token = ++moodToken;
+      mood = next;
+      if (ms) tweens.wait(ms).then(() => { if (token === moodToken) mood = 'neutral'; });
+    },
+    /** Moves the mouth for a while. */
+    talk(ms) { talkUntil = performance.now() + ms; },
+    lookAt(target) {
+      // Aim a little below the camera so the chin stays tucked.
+      head.lookAt(target.x, target.y * 0.72, target.z);
+    },
+    /** Breathing, blinking and talking; t in milliseconds. */
+    idle(t) {
+      const seat = profile.seat;
+      torso.scale.x = 1 + Math.sin(t / 700 + seat * 1.7) * 0.012;
+      skull.rotation.z = Math.sin(t / 1700 + seat * 2.1) * 0.035;
+      for (const e of earrings) e.rotation.z = Math.sin(t / 420) * 0.13;
+      if (t > nextBlink + 130) nextBlink = t + 1800 + Math.random() * 3600;
+      const talking = t < talkUntil;
+      if (talking) skull.rotation.x = Math.sin(t / 130) * 0.03;
+      paint(t > nextBlink, talking && Math.floor(t / 115) % 2 === 0);
+    },
+    animate(kind) {
+      const wave = (n) => (k) => Math.sin(k * Math.PI * n);
+      const moves = {
+        hop: [420, (k) => { rig.position.y = wave(1)(k) * 0.16; }],
+        tap: [700, (k) => { arms[1].rotation.x = -Math.abs(wave(4)(k)) * 0.35; rig.rotation.z = wave(1)(k) * 0.05; }],
+        shake: [600, (k) => { rig.position.x = wave(8)(k) * 0.045; }],
+        sway: [1000, (k) => { rig.rotation.z = wave(2)(k) * 0.09; }],
+        wave: [1000, (k) => { arms[1].rotation.z = wave(1)(k) * 1.9 + wave(7)(k) * 0.18; }],
+        shrug: [800, (k) => { arms.forEach((a, i) => { a.position.y = 0.33 + wave(1)(k) * 0.12; a.rotation.z = (i ? 1 : -1) * wave(1)(k) * 0.5; }); }],
+        slump: [800, (k) => { rig.position.y = -wave(1)(k) * 0.14; rig.rotation.x = wave(1)(k) * 0.12; }],
+      };
+      const [ms, fn] = moves[kind] || moves.hop;
+      return tweens.add(ms, fn, { easing: ease.linear });
+    },
+    reset() {
+      moodToken++;
+      mood = 'neutral';
+      talkUntil = 0;
+      rig.position.set(0, 0, 0);
+      rig.rotation.set(0, 0, 0);
+      arms.forEach((a) => { a.rotation.set(0, 0, 0); a.position.y = 0.33; });
+      root.visible = true;
+    },
+  };
+  paint(false, false);
+  return api;
+}

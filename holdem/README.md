@@ -1,0 +1,101 @@
+# Kitchen Table Hold'em (early demo)
+
+Cartoon single-player Texas Hold'em for mobile browsers: you against Rae, Ashley, Gretchen and Tara.
+Plain HTML, CSS and JavaScript. No backend, no build step, no npm install.
+
+## Run it
+
+From this folder:
+
+```sh
+python3 -m http.server 8080 --bind 0.0.0.0     # or: npm run dev
+```
+
+Then open <http://localhost:8080>. (`npx serve -l 8080` works too.)
+Opening `index.html` straight from disk will not work, because browsers block JavaScript modules on `file://`.
+
+## Test on a phone
+
+1. Put the phone and the computer on the same Wi-Fi.
+2. Start the server with the command above (`--bind 0.0.0.0` makes it reachable).
+3. Find the computer's local IP: `ipconfig getifaddr en0` (macOS), `hostname -I` (Linux), `ipconfig` (Windows).
+4. On the phone, open `http://THAT-IP:8080`. Allow the firewall prompt on the computer if one appears.
+
+If there is no sound on an iPhone, check the ring/silent switch: it mutes web audio.
+
+## Unit tests
+
+Needs Node 20 or newer:
+
+```sh
+npm test        # same as: node --test
+```
+
+Covers the hand evaluator, betting rules (side pots, short all-ins, heads-up blinds, rotating antes), dialogue, 200 random games
+for chip conservation, and checks that the four characters really do play differently.
+
+## Deploy
+
+There is nothing to build. Upload this folder to any static host. Only `index.html`, `style.css` and `src/`
+are needed at runtime. Three.js 0.170.0 loads from `cdn.jsdelivr.net` (set in the import map in `index.html`).
+
+In this repository it is served at `/holdem/`. To embed it in a page:
+
+```html
+<iframe src="/holdem/" title="Kitchen Table Hold'em"
+        style="width:100%; max-width:520px; height:90vh; height:90dvh; border:0"></iframe>
+```
+
+Give the frame most of the screen height; below about 600px the table gets small.
+Pages sent with `Cross-Origin-Embedder-Policy: require-corp` can only frame documents that send it too,
+which is why the repository's `_headers` file has a `/holdem/*` rule.
+
+## Layout
+
+```
+index.html, style.css
+src/main.js       entry point, game loop, event animation
+src/ui.js         nameplates, bubbles, action bar
+src/audio.js      Web Audio sound effects
+src/game/         deck, evaluator, betting rules, game state (no DOM)
+src/ai/           character profiles, per-hand style, decisions, dialogue (no DOM)
+src/scene/        Three.js table, kitchen, cards, chips, characters, tweens
+tests/
+```
+
+- Personalities, hair, skin and clothing colours: `src/ai/profiles.js`
+- Hairstyles, tattoos, jewellery: `src/scene/characters.js`; faces: `src/scene/face.js`
+- Everything the characters say: `src/ai/dialogue.js` (keep lines under 72 characters so they fit a phone)
+- Table and floor: `src/scene/table.js`
+
+## Dealer and antes
+
+The deal moves one seat clockwise every hand; the deck and the D button move with it, and cards are dealt from
+that seat. The dealer pays one ante for the whole table, equal to the small blind, so the ante rotates too.
+It is dead money in the pot, not a bet. A dealer who cannot cover the ante plus a big blind is let off.
+
+## How to read the opponents
+
+Spoilers. Each character picks a style every hand, weighted toward their personality.
+
+- A thought bubble (💭) with a sway means they may have changed style. It does not say to what.
+- Each has a bluff tell: Rae 💅 and a finger tap, Ashley 💧 and a shiver, Gretchen 🎵 and a sway, Tara 🤷 and a shrug.
+- Listen, too. Bluffs usually come with shiftier lines, but honest bets sometimes do as well.
+- Tells are unreliable on purpose: about two in three bluffs leak, and honest hands occasionally do.
+
+## Simplified or skipped
+
+- **Tournament mode** is a stub (a disabled "Multi-table tournament" button). The single table already plays
+  to last player standing, and ends early if you are knocked out.
+- **AI** judges its odds against one random hand, adjusted roughly for the number of opponents. It does not
+  track your habits or put you on a range.
+- **Dealer button** moves to the next player still in; there is no dead-button rule.
+- **Blinds** and the ante rise every 5 hands.
+- **No saving.** Reloading starts a new game (only the mute setting is remembered).
+- **Dialogue** is a fixed script of lines picked by situation, without voice audio.
+- **Art** is simple 3D shapes, canvas textures and emoji, so emoji look differs between phones.
+  Chip stacks show rough size, not exact denominations.
+- **No music**, only short synthesised effects.
+- Cards are dealt face up to you automatically; tap them to hide or show them.
+- Portrait is the design target. On a landscape phone the far players' nameplates partly cover their cards.
+- Needs WebGL and import maps (iOS 16.4+, or a current Android Chrome).

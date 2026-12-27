@@ -1,0 +1,188 @@
+// Everything the characters say. No DOM here, so it can be tested.
+// {who} is the other player involved, {amt} an amount of chips.
+//
+// `raise` is said on honest raises and `bluff` mostly on bluffs — but either
+// can turn up on either, so what they say is a hint and never proof.
+
+export const LINES = {
+  rae: {
+    deal: ['My deal. Cut the deck and your losses.', 'I shuffle like I drive: fast, and nobody asks questions.', 'Cards are coming in hot. Tuck your elbows.', 'Dealer\'s choice. I choose violence.', 'Ante\'s in. That chip was my gas money. Worth it.'],
+    fold: ['Fine. I\'ll let this one live.', 'Folding. Tell no one.', 'Even wolves nap.', 'These cards are an insult to my tattoos.', 'I\'m not scared. I\'m bored. There\'s a difference.'],
+    check: ['Go on. Hang yourself.', 'Check. Enjoy the quiet.', 'I\'ll wait. I\'m famously patient. Stop laughing.', 'Tap tap. Who\'s nervous?'],
+    call: ['Call. I want to see how this movie ends.', 'I\'ve paid more for worse.', 'Sure, I\'ll buy a ticket.', 'You\'re not shaking me off that easy.', 'I\'m in. My rent isn\'t.'],
+    raise: ['Let\'s make it hurt a little.', 'Up we go. Hold the railing.', 'I didn\'t get a sleeve done to play small.', 'More. Always more.', 'That bet was cute. Here\'s a real one.', 'Raise. Someone check on Ashley.'],
+    bluff: ['I\'ve got it. I\'ve SO got it. Stop looking at me.', 'Would this face lie to you? Don\'t answer.', 'Totally normal amount of chips for a totally normal hand.', 'I only raise with the good ones. Ask anyone. Not Tara.', 'Fold and I\'ll tell you a secret. Call and I\'ll cry.'],
+    allin: ['ALL of it. Yes, the lucky one too.', 'Push. If I lose, I was never here.', 'Stack\'s going in. Someone hum something dramatic.', 'Next tattoo is either a crown or a clown.'],
+    win: ['Read it and weep. Tissues are by the toaster.', 'Come to Mama. Bring your friends.', 'I\'d say sorry, but I\'m allergic.', 'That one\'s going on my forearm.', 'Pay the lady with the ink.'],
+    steal: ['Nobody? NOBODY? Beautiful.', 'You\'ll never know. It\'ll haunt you at 3 a.m.', 'Smart fold. Or was it?', 'I could have had a grocery list in my hand.'],
+    lose: ['I want to speak to the manager of cards.', 'Cool. Cool cool cool. I\'m fine. Move the knife block.', 'That river owes me an apology.', 'I respect it. I hate it. But I respect it.'],
+    reactRaise: ['Ooh, {who} grew a spine.', '{amt}? With THAT face?', 'Look at {who}, all grown up and reckless.', 'I smell a bluff. Or toast. Is something burning?'],
+    reactFold: ['Bye, {who}. Get me a soda while you\'re up.', 'And {who} hits the eject button.', '{who} folds. The crowd says "aww."'],
+    board: ['That board is filthy. I love it.', 'Oh, somebody just got happy. Is it me? It might be me.', 'That card had no business showing up.'],
+    scary: ['Look at that board. Somebody\'s hiding a body.', 'Oh, this is where friendships end.'],
+    hurry: ['I\'ve had tattoos heal faster than this.', 'Blink twice if you need an adult.', 'Any day now. I\'m aging. I\'m a grandmother.'],
+    poke: ['Hands off the merchandise.', 'The snake on my arm has a name. It\'s Kevin.', 'Yes, they hurt. No, I didn\'t cry. Much.'],
+    out: ['I\'m out?! I\'m keeping a fork.', 'Tell my chips I loved them.'],
+    humanOut: ['Good game. Terrible decisions, but good game.', 'Leave the snacks on your way out.'],
+    blinds: ['Blinds are up. Finally, a pulse.'],
+  },
+
+  ashley: {
+    deal: ['My turn to deal? Okay. Okay. I washed my hands.', 'I counted the deck. Twice. It\'s 52. I checked again.', 'If I flash a card, please be kind.', 'I\'ve paid the ante. I\'ll need a minute to grieve.', 'Dealing clockwise. As the law intended.'],
+    fold: ['Absolutely not. Fold.', 'I have a mortgage to imagine.', 'Nope. My horoscope said "avoid diamonds."', 'I fold. I also fold laundry. I\'m consistent.', 'These two cards have never even met.', 'Goodbye, twenty chips. You were so young.'],
+    check: ['Check. Checking. Is that okay?', 'Free card? I love free things.', 'I\'ll just sit here and not breathe.', 'Check. Please nobody do anything loud.'],
+    call: ['Fine. But I\'m not happy about it.', 'I ran the numbers. The numbers shrugged.', 'Calling. My palms are a swimming pool.', 'Okay. Deep breath. Call.', 'I\'ll call, but I\'m keeping my coat on.'],
+    raise: ['I\'d like to raise, if it\'s not a bother.', 'I have a spreadsheet, and it says raise.', 'Raise. Oh, that felt powerful. I hated it.', 'I waited forty minutes for this. Raise.', 'I don\'t do this often. You should worry.'],
+    bluff: ['Raise! Why is my voice so high? It\'s always this high.', 'I am very calm and this is a normal bet.', 'Is it warm in here? It\'s warm. Raise.', 'I definitely looked at my cards before doing this.'],
+    allin: ['Everything. Oh no. I said it out loud.', 'All in. Someone hold my hand. Not you, Rae.', 'I\'ve done the math and also a small prayer.'],
+    win: ['I won? I WON. Sorry. Sorry! I won.', 'Patience. And terror. Mostly terror.', 'I\'d like these stacked by color, please.', 'See? This is why we wait.', 'I\'m going to put this in a savings account.'],
+    steal: ['You all folded? To ME?', 'Oh thank goodness.', 'I will be thinking about this for nine years.'],
+    lose: ['I knew it. I KNEW it. I said it in my head.', 'This is exactly what my dream was about.', 'It\'s fine. I\'ll just never play again until next hand.', 'I should have stuck to puzzles.'],
+    reactRaise: ['{amt}?! That\'s a car payment!', 'Oh, {who}, no. Think of your family.', 'I need to lie down and I\'m not even in this one.', 'Why would {who} do that? WHY?'],
+    reactFold: ['Good call, {who}. Safety first.', 'See, {who} gets it.', 'Join me, {who}. It\'s peaceful over here.'],
+    board: ['I don\'t like that card. I don\'t like its energy.', 'Oh. Oh no. Or good? No. Oh no.', 'Statistically, someone is about to be upset.'],
+    scary: ['That board is a haunted house.', 'I can count at least six ways this goes badly.'],
+    hurry: ['Take your time! But also I\'m dying.', 'No pressure. I\'ve only chewed through one pencil.', 'Is it a yes? Is it a no? I can\'t feel my feet.'],
+    poke: ['AH. Sorry. Hi.', 'My hair takes two hours. Please respect the hair.', 'I brought hand sanitizer for the chips.'],
+    out: ['Honestly? Relief.', 'I\'m out. I\'ll do the dishes.'],
+    humanOut: ['Oh no, you were so brave.', 'I\'ll text you a list of safer hobbies.'],
+    blinds: ['The blinds went UP? Who approved this?'],
+  },
+
+  gretchen: {
+    deal: ['My deal, darlings! Who wants the lucky ones?', 'One for you, one for you, one for the earrings.', 'I shuffled these with love and mild arthritis.', 'Ante\'s in! Think of it as a cover charge.', 'Everybody comfy? Snacks? No? Cards, then.'],
+    fold: ['Oh, poo. Not this time.', 'I fold! Who needs a refill?', 'Even I have standards. They\'re low, but I have them.', 'My glasses are clean and these cards are still ugly.'],
+    check: ['Check! I\'m just here for the company.', 'Tap tap! Isn\'t this fun?', 'Checking, sweetie. No rush.', 'I\'ll check. I forgot what I have.'],
+    call: ['Oh, why not! Call.', 'I\'ve come this far, haven\'t I?', 'Call! My earrings said yes.', 'I just want to see what happens.', 'Call. I have never once learned my lesson.', 'Put me in! What are we betting on?', 'It\'s only chips, love. You can\'t even dip them.'],
+    raise: ['I believe I\'ll raise. Ooh, don\'t I sound fancy.', 'A teensy raise. For the drama.', 'Look at the earrings, dears. They only swing for the good ones.', 'Raise! I read about this in a magazine.'],
+    bluff: ['Raise! La la la, nothing to see here.', 'I\'m raising, and I\'m humming. Those are unrelated.', 'My glasses fogged up and I bet. It happens.'],
+    allin: ['All of them! Every last little one!', 'Go big or go home, and I already am home!', 'In we go! Somebody hold my glasses.'],
+    win: ['Oh! Is that mine? All of it?', 'Beginner\'s luck! For the thirtieth year.', 'Thank you, thank you, I\'ll be here all night. I live here.', 'I had no idea I had that!', 'New earrings for Gretchen!'],
+    steal: ['Everybody left! Was it something I said?', 'Well, I\'ll just tidy these up, then.'],
+    lose: ['Well played, sweetheart! I\'ll get you in the parking lot.', 'Easy come, easy go, easy pass the chips.', 'I regret nothing. I remember very little.', 'Oh, I thought that was a different card.'],
+    reactRaise: ['Ooh, {who} means business!', '{amt}! In this economy?', '{who}, honey, are you all right?', 'So bold! I once dated someone like that.'],
+    reactFold: ['Come back soon, {who}!', 'Oh, {who}, it was just getting good.', '{who} left. More pot for the rest of us!'],
+    board: ['What a pretty little row of cards.', 'Ooh, that one matches my hair!', 'Is that good? Somebody\'s eyebrow moved.'],
+    scary: ['Goodness, that board could start a family feud.', 'Everyone went quiet. How delicious.'],
+    hurry: ['No rush, love. I\'ll just knit a whole sweater.', 'Still thinking? I made a casserole.', 'You remind me of my printer, dear.'],
+    poke: ['Careful, these glasses are vintage!', 'The earrings? Flea market. Four chips.', 'Hello, sunshine!'],
+    out: ['Well, that was lovely! I\'ll put the kettle on.', 'I\'m broke! Who\'s hungry?'],
+    humanOut: ['Aw, come give Gretchen a hug.', 'Take some leftovers, dear. You\'ve earned them.'],
+    blinds: ['Blinds are going up! Like my hair in the eighties.'],
+  },
+
+  tara: {
+    deal: ['I\'m dealing. Reality is optional.', 'The cards asked for me by name.', 'I shuffled counterclockwise. You\'ll see why.', 'My ante is an offering. The kitchen accepts.', 'Pick a card. No, the other game. Never mind.'],
+    fold: ['I had aces. Or a coupon. We\'ll never know.', 'The vibes have left the building.', 'Folding. The spoon told me to.', 'I\'ll sit this one out in another dimension.', 'No. But spiritually, yes.'],
+    check: ['Check. Or am I? I am.', 'I choose stillness. Menacingly.', 'Check, said the moon.', 'Pass. Punt. Check. One of those.'],
+    call: ['I flipped a coin in my mind. It landed on call.', 'Call. Ask me why. Don\'t.', 'I\'m only here to confuse Ashley.', 'My left hand says call. My right is on vacation.', 'Sure. Nothing is real except this pot.'],
+    raise: ['Raise. Mercury told me a joke.', 'What if... more?', 'I\'m raising because it\'s Tuesday. It is not Tuesday.', 'Consider this a love letter with a price tag.', 'I saw this in a dream. You were a lamp.'],
+    bluff: ['I have the seven of hats.', 'Raise. I\'ve seen my cards. Emotionally.', 'You can call, but the pigeons will know.', 'This bet is a riddle. The answer is "fold."'],
+    allin: ['All in. The chips wanted to be together.', 'Everything, everywhere, all on this table.', 'Let\'s see what the universe had for lunch.'],
+    win: ['As foretold. By me. Just now.', 'I\'d like to thank chaos.', 'Did I win? The plan I didn\'t have worked.', 'Interesting. I was playing gin.', 'The hair knew. The hair always knows.'],
+    steal: ['You all blinked. Even the fridge.', 'I had nothing. Or everything. Philosophically, same.', 'Fear is free. I just hand it out.'],
+    lose: ['In another timeline, I\'m rich.', 'Good. Now they\'ll never suspect.', 'The pigeons will hear about this.', 'I meant to do that. Mostly the opposite.'],
+    reactRaise: ['{who} is glowing. Is that bad?', '{amt}. My least favorite number.', 'Bold. Wrong, maybe. But bold.', 'I respect {who}\'s commitment to the bit.'],
+    reactFold: ['{who} saw the future and left.', 'Farewell, {who}. Water my plants.', 'And then there were fewer.'],
+    board: ['That card winked at me.', 'I ordered a different one, but okay.', 'Somewhere, a goose just screamed.'],
+    scary: ['The board is speaking. It said "yikes."', 'Ooh. Danger soup.'],
+    hurry: ['Time is a circle. You are a very slow circle.', 'I\'ve lived a full life during this decision.', 'Take your time. I stole it from Gretchen.'],
+    poke: ['You found the secret button. It does nothing.', 'Boop received.', 'I brush my hair 100 times. I lose count at 12.'],
+    out: ['I\'m not out. I\'m EVERYWHERE.', 'Goodbye. I was the fridge all along.'],
+    humanOut: ['You didn\'t lose. You graduated.', 'See you in the sequel.'],
+    blinds: ['The blinds rise. So must we. I\'m still sitting.'],
+  },
+};
+
+/** Little scenes between hands. Everyone in one must still be at the table. */
+export const BANTER = [
+  [['ashley', 'Rae, did that one hurt?'], ['rae', 'The tattoo or the last hand?']],
+  [['gretchen', 'Who wants banana bread?'], ['ashley', 'Is it raisin? I need to know the risk.']],
+  [['tara', 'I can hear the fridge thinking.'], ['rae', 'It\'s judging your last call.']],
+  [['rae', 'Gretchen, do you ever fold?'], ['gretchen', 'Fold what, dear?']],
+  [['ashley', 'Tara, what was your strategy there?'], ['tara', 'My what?']],
+  [['gretchen', 'Ashley, your hair is stunning tonight.'], ['ashley', 'Are you trying to put me on tilt?']],
+  [['rae', 'Winner picks the music.'], ['tara', 'Whale songs. Backwards.']],
+  [['tara', 'Trade you a chip for a secret.'], ['gretchen', 'I\'ve been using salad tongs as a towel rack.']],
+  [['ashley', 'Did anyone lock the front door?'], ['rae', 'Nobody leaves till I\'m up five hundred.']],
+  [['gretchen', 'I dreamt about a royal flush!'], ['tara', 'I was there. You folded it.']],
+  [['rae', 'Somebody\'s got a tell, and I\'m not saying who.'], ['ashley', 'It\'s me. It\'s me, isn\'t it?']],
+  [['tara', 'If I win, I\'m buying a boat.'], ['ashley', 'You live nowhere near water.'], ['tara', 'Not yet.']],
+  [['gretchen', 'My first husband lost this table in a card game.'], ['rae', 'Then how do you still have it?'], ['gretchen', 'He lost it to me.']],
+];
+
+const TAUNT_HUMAN = {
+  humanRaise: {
+    rae: ['Oh, you want to dance? Let\'s dance.', '{amt} from the quiet one! Hello!'],
+    ashley: ['You seemed so nice when we sat down.', '{amt}. Okay. I\'m rethinking everything.'],
+    gretchen: ['Look at you, being all brave!', 'That\'s the spirit, honey! {amt}!'],
+    tara: ['Your aura just turned the color of money.', 'Ah. The lamp awakens.'],
+  },
+  humanFold: {
+    rae: ['Bawk bawk.', 'Smart. Boring, but smart.'],
+    ashley: ['I support this decision.', 'Welcome to the folding club. We have tea.'],
+    gretchen: ['Next one\'s yours, dear.', 'Aw! I was rooting for you.'],
+    tara: ['Your cards look sad now.', 'They were good cards. I read them from here.'],
+  },
+  humanWin: {
+    rae: ['Beginner\'s luck. I\'m watching you.', 'Don\'t spend it all in one bluff.'],
+    ashley: ['Nicely done. I\'m only slightly furious.', 'Teach me. No, don\'t. I\'ll panic.'],
+    gretchen: ['Hooray for you! Now give it back.', 'Well done, sweetie! Drinks are on you.'],
+    tara: ['The student becomes the slightly richer student.', 'I let the universe let you win.'],
+  },
+};
+for (const [situation, byId] of Object.entries(TAUNT_HUMAN)) {
+  for (const [id, lines] of Object.entries(byId)) LINES[id][situation] = lines;
+}
+
+/** Hands out lines without repeating one until the whole set has been used. */
+export class Script {
+  constructor(rng = Math.random) {
+    this.rng = rng;
+    this.bags = new Map();
+  }
+
+  draw(key, items) {
+    let bag = this.bags.get(key);
+    if (!bag?.length) {
+      const last = bag?.last;
+      bag = [...items];
+      for (let i = bag.length - 1; i > 0; i--) {
+        const j = Math.floor(this.rng() * (i + 1));
+        [bag[i], bag[j]] = [bag[j], bag[i]];
+      }
+      // Don't open a new bag with the line that closed the old one.
+      if (bag.length > 1 && bag[bag.length - 1] === last) bag.reverse();
+      this.bags.set(key, bag);
+    }
+    bag.last = bag.pop();
+    return bag.last;
+  }
+
+  line(id, situation, { who = '', amt = '' } = {}) {
+    const lines = LINES[id]?.[situation];
+    if (!lines) return null;
+    return this.draw(`${id}/${situation}`, lines).replaceAll('{who}', who).replaceAll('{amt}', amt);
+  }
+
+  /** A short exchange between characters who are all still playing, or null. */
+  banter(presentIds) {
+    const ok = BANTER.filter((scene) => scene.every(([id]) => presentIds.includes(id)));
+    return ok.length ? this.draw(`banter/${[...presentIds].sort().join()}`, ok) : null;
+  }
+}
+
+/** Which words go with a bet. Bluffs usually sound like bluffs, not always. */
+export function betLine(bluff, rng = Math.random) {
+  return rng() < (bluff ? 0.6 : 0.12) ? 'bluff' : 'raise';
+}
+
+/** Three of a suit, a pair, or four close ranks on the board. */
+export function isScary(board) {
+  if (board.length < 3) return false;
+  const suits = [0, 0, 0, 0];
+  board.forEach((c) => suits[c.s]++);
+  const ranks = [...new Set(board.map((c) => c.r))].sort((a, b) => a - b);
+  const run = ranks.some((r, i) => i + 3 < ranks.length && ranks[i + 3] - r <= 4);
+  return Math.max(...suits) >= 3 || ranks.length < board.length || run;
+}
