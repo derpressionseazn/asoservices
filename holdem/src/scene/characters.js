@@ -13,6 +13,22 @@ const GOLD = 0xe3b23c;
 const mirror = (fn) => [-1, 1].flatMap(fn);
 
 const HAIR = {
+  /** Swept back into a ponytail that falls over one shoulder. */
+  tony: () => {
+    const tail = [[0, 0.16, -0.46], [0.36, 0.14, -0.46], [0.56, -0.16, -0.24], [0.54, -0.55, 0.02], [0.44, -0.92, 0.12]];
+    return {
+      base: [
+        hairCap(0.488, 1.42, -0.66),
+        ball(0.44, [0, 0.02, -0.16], [1.05, 1.02, 0.82]),
+        lock(tail, 0.17, 0.05),
+        lock([[0.05, 0.14, -0.44], [0.42, 0.04, -0.4], [0.62, -0.3, -0.16], [0.6, -0.72, 0.04]], 0.11, 0.03),
+      ],
+      shine: [
+        new THREE.TorusGeometry(0.15, 0.045, 8, 18).rotateY(1.25).translate(0.3, 0.14, -0.46),
+      ],
+    };
+  },
+
   /** Choppy dark-blue bob with a heavy side-swept fringe. */
   rae: () => ({
     base: [
@@ -152,6 +168,7 @@ function buildArms(p, rig) {
   const bare = p.id === 'rae';
   let upperMat = toon(p.color);
   let foreMat = p.id === 'tara' ? skin : upperMat;
+  const girth = p.male ? 1.18 : 1;
   if (bare) {
     upperMat = toon(0xffffff).clone();
     upperMat.map = tattooTexture(p.skin);
@@ -159,7 +176,8 @@ function buildArms(p, rig) {
   }
   return [-1, 1].map((s) => {
     const shoulder = new THREE.Group();
-    shoulder.position.set(s * 0.42, 0.33, 0);
+    shoulder.position.set(s * (p.male ? 0.5 : 0.42), 0.33, 0);
+    shoulder.scale.set(girth, 1, girth);
     const upper = new THREE.Mesh(limb(bare ? 0.125 : 0.115, 0.32), upperMat);
     upper.position.set(s * 0.09, -0.2, 0.02);
     upper.rotation.z = s * 0.38;
@@ -191,17 +209,22 @@ function buildBody(p, rig) {
   const lathe = (pts) => new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), 28);
   const torso = new THREE.Mesh(lathe(profile), toon(p.color));
   torso.scale.z = 0.66;
+  const broad = p.male ? 1.2 : 1;
+  torso.scale.x = broad;
   const skin = toon(p.skin);
   const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.14, 0.34, 16), skin);
   neck.position.y = 0.58;
   rig.add(torso, neck);
 
   // Skin above the neckline, so clothes read as clothes.
-  const cut = { rae: 0.52, tara: 0.42, ashley: 0.3, gretchen: 0.3 }[p.id];
+  const cut = { rae: 0.52, tara: 0.42, ashley: 0.3, gretchen: 0.3, tony: 0.34 }[p.id];
   const chest = new THREE.Mesh(ball(0.26, [0, 0.42, 0.085], [cut * 2, 0.8, 0.8]), skin);
   rig.add(chest);
 
-  if (p.id === 'rae') { // tank-top straps
+  if (p.id === 'tony') { // open collar and a button placket
+    rig.add(new THREE.Mesh(merge([-1, 1].map((s) => lock([[s * 0.05, 0.3, 0.29], [s * 0.19, 0.46, 0.21], [s * 0.2, 0.52, 0.04]], 0.06, 0.04))), toon(0xf4f1e8)));
+    rig.add(new THREE.Mesh(merge([0.2, 0.04, -0.12].map((y) => ball(0.024, [0, y, 0.28]))), toon(0xf4f1e8)));
+  } else if (p.id === 'rae') { // tank-top straps
     rig.add(new THREE.Mesh(merge([-1, 1].map((s) => lock([[s * 0.21, 0.24, 0.3], [s * 0.25, 0.42, 0.2], [s * 0.24, 0.5, 0], [s * 0.22, 0.4, -0.2]], 0.045, 0.045))), toon(p.color)));
   } else if (p.id === 'gretchen') { // open cardigan over a cream top, with buttons
     rig.add(new THREE.Mesh(ball(0.3, [0, 0.12, 0.085], [0.6, 1.05, 0.8]), toon(0xf3e6cf)));
@@ -217,7 +240,7 @@ function buildBody(p, rig) {
     chain.position.set(0, 0.44, 0.13);
     rig.add(chain, new THREE.Mesh(ball(0.036, [0, 0.31, 0.29], [1, 1.3, 0.6]), toon(0x39b6a6)));
   }
-  return torso;
+  return { torso, broad };
 }
 
 function buildHead(p) {
@@ -273,12 +296,13 @@ export function createCharacter(profile, tweens) {
   const root = new THREE.Group();
   const pose = new THREE.Group(); // how they sit: leaning back, side seats turned to the table
   const rig = new THREE.Group(); // animated; root and pose stay put
-  const turn = { 1: 0.4, 2: 0.12, 3: -0.12, 4: -0.4 }[profile.seat];
-  pose.rotation.set(-0.5, turn, 0, 'YXZ');
+  const TURN = { 1: 0.4, 2: 0.12, 3: -0.12, 4: -0.4 };
+  let seat = profile.seat;
+  pose.rotation.set(-0.5, TURN[seat], 0, 'YXZ');
   root.add(pose);
   pose.add(rig);
 
-  const torso = buildBody(profile, rig);
+  const { torso, broad } = buildBody(profile, rig);
   const arms = buildArms(profile, rig);
   const head = new THREE.Group();
   head.position.set(0, 0.98, 0.03);
@@ -309,6 +333,11 @@ export function createCharacter(profile, tweens) {
 
   const api = {
     root,
+    /** Tony sits wherever there's a free chair. */
+    seatAt(next) {
+      seat = next;
+      pose.rotation.y = TURN[next];
+    },
     setMood(next, ms = 0) {
       const token = ++moodToken;
       mood = next;
@@ -324,8 +353,7 @@ export function createCharacter(profile, tweens) {
     },
     /** Breathing, blinking and talking; t in milliseconds. */
     idle(t) {
-      const seat = profile.seat;
-      torso.scale.x = 1 + Math.sin(t / 700 + seat * 1.7) * 0.012;
+      torso.scale.x = broad + Math.sin(t / 700 + seat * 1.7) * 0.012;
       skull.rotation.z = Math.sin(t / 1700 + seat * 2.1) * (0.035 + drunk * 0.16);
       pose.rotation.z = Math.sin(t / 1100 + seat) * drunk * 0.09; // swaying in the chair
       for (const e of earrings) e.rotation.z = Math.sin(t / 420) * 0.13;

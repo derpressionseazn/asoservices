@@ -8,7 +8,7 @@ export const WINDOWS = [-2.75, 0, 2.75];
 const rand = (seed) => () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
 
 /** Planks with grain and, optionally, staggered joints. Boards run up the canvas. */
-function woodTexture(size, boards, { base, spread, grain, gap, joints }) {
+export function woodTexture(size, boards, { base, spread, grain, gap, joints }) {
   return canvasTexture(size, size, (c) => {
     const rng = rand(boards * 7919);
     const w = size / boards;

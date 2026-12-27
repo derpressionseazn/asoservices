@@ -5,28 +5,40 @@ import { SEATS, POT } from './scene/layout.js';
 const $ = (id) => document.getElementById(id);
 
 export class UI {
-  constructor(scene, profiles, { onPlateTap }) {
+  constructor(scene, { onPlateTap }) {
     this.scene = scene;
-    this.profiles = profiles;
+    this.cast = [];
     this.hud = $('hud');
     this.seats = SEATS.map((_, seat) => {
-      const profile = profiles.find((p) => p.seat === seat);
-      const plate = document.createElement(profile ? 'button' : 'div');
+      const plate = document.createElement(seat ? 'button' : 'div');
       plate.className = 'plate';
-      plate.style.setProperty('--seat', profile?.css ?? '#22a86b');
+      plate.style.setProperty('--seat', '#22a86b');
       const name = document.createElement('b');
-      name.innerHTML = '<i class="dot"></i>';
-      name.append(profile?.name ?? 'You');
+      name.textContent = 'You';
       const info = document.createElement('span');
       plate.append(name, info);
-      if (profile) plate.addEventListener('click', () => onPlateTap(profile));
+      if (seat) plate.addEventListener('click', () => this.cast[seat] && onPlateTap(this.cast[seat]));
       const tag = document.createElement('div');
       tag.className = 'chip-tag';
       tag.hidden = true;
       this.hud.append(plate, tag);
-      return { plate, info, tag };
+      return { plate, name, info, tag };
     });
     scene.onResize = () => this.layout();
+    this.layout();
+  }
+
+  /** Puts names and colours on the plates for whoever is playing. */
+  setCast(cast) {
+    this.cast = [];
+    for (const p of cast) this.cast[p.seat] = p;
+    this.seats.forEach(({ plate, name }, seat) => {
+      const p = this.cast[seat];
+      plate.style.setProperty('--seat', p?.css ?? '#22a86b');
+      const dot = document.createElement('i');
+      dot.className = 'dot';
+      name.replaceChildren(dot, p?.name ?? 'You');
+    });
     this.layout();
   }
 

@@ -294,7 +294,7 @@ button:disabled { opacity: 0.45; cursor: default; }
 .card-box p { font-size: 16px; font-weight: 700; }
 .card-box > button { flex: none; }
 #tournament-btn { font-size: 14px; min-height: 44px; }
-#roster { list-style: none; display: flex; flex-direction: column; gap: 6px; text-align: left; }
+#roster { flex: none; list-style: none; display: flex; flex-direction: column; gap: 6px; text-align: left; }
 #roster li { padding: 5px 10px; font-size: 14px; border-left: 8px solid var(--seat); background: #f3ecdd; border-radius: 10px; }
 
 /* Landscape phones: put the controls beside the table. */
@@ -319,3 +319,7 @@ button:disabled { opacity: 0.45; cursor: default; }
 @media (prefers-reduced-motion: reduce) {
   .woozy #scene, .woozy #hud { animation: none; }
 }
+
+/* Mrs. Murphy's colours. */
+#app[data-level="pub"] #topbar { background: #1d6b41; }
+#app[data-level="pub"] #panel, #app[data-level="pub"] #raise-panel { background: #4a2a18; }

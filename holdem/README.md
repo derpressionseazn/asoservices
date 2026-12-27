@@ -31,7 +31,7 @@ Needs Node 20 or newer:
 npm test        # same as: node --test
 ```
 
-Covers the hand evaluator, betting rules (side pots, short all-ins, heads-up blinds, rotating antes), dialogue, drinks, 200 random games
+Covers the hand evaluator, betting rules (side pots, short all-ins, heads-up blinds, rotating antes), dialogue, drinks, levels, 200 random games
 for chip conservation, and checks that the four characters really do play differently.
 
 ## Deploy
@@ -68,6 +68,15 @@ tests/
 - Everything the characters say: `src/ai/dialogue.js` (keep lines under 72 characters so they fit a phone)
 - Table and floor: `src/scene/table.js`
 
+## Two tables
+
+- **Kitchen Table:** Rae, Ashley, Gretchen and Tara. Win it and you're invited to move on.
+- **Mrs. Murphy's:** an Irish pub, dealt on a pool table. Tony takes one friend's chair, a different one
+  from game to game. Either table can also be picked on the start screen.
+
+Levels and seating are in `src/levels.js`, the pub and pool table in `src/scene/pub.js`. Lines that
+mention someone or something that isn't in the room are skipped.
+
 ## Drinks, set pieces and Nigel
 
 - **Drinks:** winning a pot pours that player one (up to 6). Opponents play looser and pushier, misread their
@@ -76,8 +85,8 @@ tests/
   asks for reduced motion. Rules are in `src/ai/drinks.js`.
 - **Tara** asks for your star sign every few hands, angrier as the hand number climbs.
 - **Gretchen** sometimes explains Omegaverse lore, kept family friendly.
-- **Nigel**, a gray cat with white stripes, walks the counter. Tap him.
-- The three windows show a painted Chicago skyline (`src/scene/skyline.js`).
+- **Nigel**, a gray cat with white stripes, walks the kitchen counter. Tap him.
+- The kitchen's three windows show a painted Chicago skyline (`src/scene/skyline.js`).
 
 ## Dealer and antes
 

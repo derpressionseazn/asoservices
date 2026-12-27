@@ -140,6 +140,11 @@ export class Script {
   constructor(rng = Math.random) {
     this.rng = rng;
     this.bags = new Map();
+    this.away = []; // names and props that aren't in the room
+  }
+
+  fits(text) {
+    return !this.away.some((word) => text.includes(word));
   }
 
   draw(key, items) {
@@ -160,15 +165,15 @@ export class Script {
   }
 
   line(id, situation, { who = '', amt = '' } = {}) {
-    const lines = LINES[id]?.[situation];
-    if (!lines) return null;
-    return this.draw(`${id}/${situation}`, lines).replaceAll('{who}', who).replaceAll('{amt}', amt);
+    const lines = LINES[id]?.[situation]?.filter((l) => this.fits(l));
+    if (!lines?.length) return null;
+    return this.draw(`${id}/${situation}/${this.away.join()}`, lines).replaceAll('{who}', who).replaceAll('{amt}', amt);
   }
 
   /** A short exchange between characters who are all still playing, or null. */
   banter(presentIds) {
-    const ok = BANTER.filter((scene) => scene.every(([id]) => presentIds.includes(id)));
-    return ok.length ? this.draw(`banter/${[...presentIds].sort().join()}`, ok) : null;
+    const ok = BANTER.filter((scene) => scene.every(([id, text]) => presentIds.includes(id) && this.fits(text)));
+    return ok.length ? this.draw(`banter/${[...presentIds].sort().join()}/${this.away.join()}`, ok) : null;
   }
 }
 
@@ -195,7 +200,7 @@ const EXTRAS = {
     tipsy: ['I can feel my tattoos. All of them.', 'I love you guys. I\'m still taking your money.', 'Is the table moving or am I just winning?'],
     nigel: ['Nigel, stop looking at my cards.', 'That cat knows what I\'m holding.'],
     loreReact: ['Gretchen. It is poker night.', 'So which one am I? Choose carefully.', 'I\'d be the alpha. Obviously. Don\'t look at Ashley.'],
-    starReact: ['Tara, I will fold YOU.', 'Just tell Tara something so we can play.'],
+    starReact: ['Tara, I will fold YOU.', 'Just tell Tara something so we can play.', 'Pick one. Any sign. I am begging.'],
   },
   ashley: {
     drink: ['A small one. A medium one. Fine, that one.', 'I\'m having water. This is not water.', 'Winner\'s drink. For my nerves.'],
@@ -253,3 +258,52 @@ export const STAR_SIGN = [
 
 /** Gets angrier the longer the game runs. */
 export const starTier = (handNo) => Math.min(STAR_SIGN.length - 1, Math.floor((handNo - 1) / 3));
+
+// ---------- Tony, and nights at Mrs. Murphy's ----------
+
+LINES.tony = {
+  deal: ['My deal! I have a great feeling for ALL of us.', 'Fresh cards, fresh start. Love that for us!', 'Everybody\'s a winner until the river, amigos of mine!', 'Ante\'s in! Money well spent already.'],
+  fold: ['Fold! And honestly? Great decision by me.', 'Not this one. Next one\'s gonna be beautiful.', 'I\'m out, but I\'m cheering so hard.', 'Saving my energy for something amazing!'],
+  check: ['Check! What a lovely moment.', 'Check. Look at us, all having fun.', 'No rush! Good things take time.'],
+  call: ['I believe in this hand. Call!', 'Call! Let\'s see something wonderful.', 'You know what? Yes. Always yes.', 'I\'m in! This is the best part.'],
+  raise: ['Raise! Out of pure joy.', 'I feel fantastic, so up we go!', 'Let\'s make this pot a little happier!', 'Raising, with love and respect.'],
+  bluff: ['Raise! I have never felt better about anything!', 'This is great. This is SO great. Raise!', 'Trust the smile! Raise!'],
+  allin: ['All in! What a time to be alive!', 'Everything! I regret nothing in advance.', 'All of it! Win or lose, I had a blast.'],
+  win: ['YES! And you all played beautifully!', 'What a hand! What a night! What a crowd!', 'I\'d like to thank everyone for believing.', 'Next round\'s on me!'],
+  steal: ['You\'re all so generous. Thank you!', 'Aw, you let me have it? Best friends ever.'],
+  lose: ['Great hand! Seriously, I\'m so proud of you.', 'That was awesome to watch.', 'I lost chips and gained a memory!', 'You earned that. Love it.'],
+  reactRaise: ['Look at {who} go! Incredible!', '{amt}! That\'s what confidence looks like!', 'Yes, {who}! Live your dreams!'],
+  reactFold: ['Smart fold, {who}! So wise.', 'You\'ll get the next one, {who}!'],
+  board: ['Gorgeous cards. Just gorgeous.', 'That one\'s good for somebody, and I love that!', 'I like this board. I like every board.'],
+  scary: ['Ooh, exciting! Anything can happen!', 'This is the good stuff, people!'],
+  hurry: ['Take all the time you need, champ!', 'No pressure! You\'re doing amazing.'],
+  poke: ['High five!', 'Yes, the ponytail has its own fan club.', 'You\'re doing great today, you know that?'],
+  out: ['What a ride! I had the best time.', 'I\'m out! Still the best night this week.'],
+  humanOut: ['Hey. You were amazing. Truly.', 'Chin up! I\'d play with you any day.'],
+  blinds: ['Blinds up! More to win. Fantastic!'],
+  humanRaise: ['Ooh, {amt}! I love your energy!', 'Go on, superstar!'],
+  humanFold: ['Great discipline! Proud of you.', 'Next hand has your name on it!'],
+  humanWin: ['YOU did that! Incredible!', 'I knew you had it in you!'],
+  drink: ['Cheers to everybody at this table!', 'Sláinte! Did I say it right? I love it.'],
+  tipsy: ['I love this pool table. What a table.', 'You guys. YOU GUYS. You\'re my favorites.', 'Everything\'s spinning, and it\'s spinning nicely!'],
+  nigel: ['Nigel! Best cat I never met!'],
+  loreReact: ['I learned something today. Thank you!', 'Do I get a scent? I hope it\'s nice.', 'Love a passion. Tell me more!'],
+  starReact: ['Leo! Or whatever makes you happy!', 'Tara, your enthusiasm is inspiring.'],
+  pub: ['Mrs. Murphy\'s! My favorite place on Earth.', 'Best pool table I ever lost money on!', 'This pub has SUCH good energy.'],
+};
+
+const PUB_LINES = {
+  rae: ['Who racked these chips? Me. I did.', 'Mrs. Murphy knows my order. It\'s trouble.', 'Loser feeds the jukebox.'],
+  ashley: ['Is this pool table level? It feels unfair.', 'The floor is sticky and I\'m choosing not to think.', 'Did anyone else see the size of that dartboard?'],
+  gretchen: ['A pub! I wore my drinking earrings.', 'Mrs. Murphy does a lovely stew.', 'I was a darts champion, you know. Once.'],
+  tara: ['This pub was built on a ley line.', 'The eight ball told me to raise.', 'Mrs. Murphy is a Sagittarius. I checked.'],
+};
+for (const [id, lines] of Object.entries(PUB_LINES)) LINES[id].pub = lines;
+
+BANTER.push(
+  [['tony', 'This is my favorite night of the week!'], ['rae', 'You said that yesterday.'], ['tony', 'And I meant it!']],
+  [['ashley', 'Tony, how are you never nervous?'], ['tony', 'I believe in you, so I\'m busy.']],
+  [['gretchen', 'Lovely ponytail, Tony.'], ['tony', 'Lovely everything, Gretchen!']],
+  [['tara', 'Tony. Your sign.'], ['tony', 'Whichever one gets a hug!']],
+  [['rae', 'Tony, I\'m taking all your chips.'], ['tony', 'What a goal! I support you.']],
+);

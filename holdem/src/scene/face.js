@@ -19,6 +19,13 @@ export function drawFace(c, p, mood, { blink = false, talk = false, drunk = 0 } 
   const base = MOODS[mood] || MOODS.neutral;
   // Drinking droops the eyelids and reddens the cheeks and nose.
   const m = { ...base, lid: Math.min(0.62, base.lid + drunk * 0.34) };
+  // Some people's resting face is a grin.
+  if (p.sunny && (mood === 'neutral' || mood === 'wink')) m.mouth = 'grin';
+  if (p.sunny && mood === 'sad') m.mouth = 'soft';
+  if (p.male) {
+    c.fillStyle = 'rgba(40,28,24,0.2)'; // a shadow of stubble
+    c.beginPath(); c.ellipse(128, 205, 54, 36, 0, 0, 7); c.fill();
+  }
   const ink = '#2a1a1c';
   c.clearRect(0, 0, 256, 256);
   c.lineCap = c.lineJoin = 'round';
@@ -75,11 +82,11 @@ export function drawFace(c, p, mood, { blink = false, talk = false, drunk = 0 } 
     }
     // Lashes at the outer corner.
     c.strokeStyle = ink; c.lineWidth = 4;
-    c.beginPath(); c.moveTo(x + side * (w - 2), EYE_Y); c.lineTo(x + side * (w + 8), EYE_Y - 8); c.stroke();
+    if (!p.male) { c.beginPath(); c.moveTo(x + side * (w - 2), EYE_Y); c.lineTo(x + side * (w + 8), EYE_Y - 8); c.stroke(); }
 
     // Brow: [inner drop, outer drop], positive is lower.
     const [inner, outer] = m.wink && i === 1 ? [4, 4] : m.brow;
-    c.strokeStyle = css(p.id === 'ashley' ? 0x241d22 : p.hair); c.lineWidth = 7.5;
+    c.strokeStyle = css(p.id === 'ashley' ? 0x241d22 : p.hair); c.lineWidth = p.male ? 11 : 7.5;
     c.beginPath();
     c.moveTo(x - side * 23, 84 + inner);
     c.quadraticCurveTo(x + side * 6, 72 + (inner + outer) / 2, x + side * 28, 85 + outer);
