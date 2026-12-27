@@ -41,4 +41,13 @@ export const PROFILES = [
     base: { open: 0.32, raise: 0.52, value: 0.68, bluff: 0.16, sticky: 0.03, aggression: 0.55, sizes: [3, 3, 2] },
     styles: { maniac: 1, bully: 1, balanced: 1, passive: 1, station: 1, rock: 1 },
   },
+  {
+    // Plays only at Mrs. Murphy's. The level decides which chair he takes.
+    id: 'tony', name: 'Tony', seat: 1, male: true, sunny: true,
+    color: 0x1f8f8a, css: '#149e96', hair: 0x131116, shine: 0x34313b, skin: 0xbd8258, eyes: '#4a2c17', lips: '#9c5a4b',
+    blurb: 'Relentlessly upbeat. Believes in every hand, and in you.',
+    emote: '😄', tell: { bubble: '👍', move: 'hop' },
+    base: { open: 0.25, raise: 0.52, value: 0.66, bluff: 0.1, sticky: 0.1, aggression: 0.55, sizes: [3, 4, 1] },
+    styles: { balanced: 3, station: 3, bully: 2, maniac: 1 },
+  },
 ];

@@ -1,11 +1,14 @@
 import * as THREE from 'three';
 import { Tweens, ease } from './anim.js';
 import { toon, canvasTexture } from './materials.js';
-import { SEATS, DEALER, POT, DECK, MUCK, BOARD_Z, boardX } from './layout.js';
+import { SEATS, DEALER, GLASSES, POT, DECK, MUCK, BOARD_Z, boardX } from './layout.js';
 import { buildTable, buildKitchen } from './table.js';
 import { createCard } from './cards.js';
+import { buildPoolTable, buildPub } from './pub.js';
 import { createPile, disposePile } from './chips.js';
 import { createCharacter } from './characters.js';
+import { createNigel } from './cat.js';
+import { createGlass } from './glass.js';
 
 const v3 = (x, z, y = 0) => new THREE.Vector3(x, y, z);
 const HERO_SCALE = 1.35;
@@ -24,16 +27,19 @@ export class TableScene {
     this.scene.add(new THREE.HemisphereLight(0xffffff, 0xc9986a, 1.7));
     const sun = new THREE.DirectionalLight(0xffffff, 1.4);
     sun.position.set(3, 8, 6);
-    this.scene.add(sun, buildTable(), buildKitchen());
+    this.scene.add(sun);
+    this.venues = {};
 
-    this.characters = [];
+    // Everyone is built once; setLevel decides who is in the room.
+    this.people = new Map();
     for (const p of profiles) {
       const c = createCharacter(p, this.tweens);
-      const [x, z] = SEATS[p.seat].body;
-      c.root.position.set(x, 0, z);
+      c.root.visible = false;
       this.scene.add(c.root);
-      this.characters[p.seat] = c;
+      this.people.set(p.id, c);
     }
+    this.characters = [];
+    this.level = 'kitchen';
 
     this.hole = [[], [], [], [], []];
     this.board = [];
@@ -46,10 +52,14 @@ export class TableScene {
     this.moving = new Set();
     this.epoch = 0; // bumps when a hand is cleared, so late animations give up
 
+    this.nigel = createNigel(this.tweens);
+    this.scene.add(this.nigel.root);
+    this.glasses = [[], [], [], [], []];
+
     this.dealer = this.makeDealerPuck();
     this.buildDeckPile();
     this.onResize = () => {};
-    this.resize();
+    this.setLevel('kitchen', profiles.filter((p) => p.id !== 'tony'));
 
     this.clock = performance.now();
     this.renderer.setAnimationLoop((now) => {
@@ -57,8 +67,50 @@ export class TableScene {
       this.clock = now;
       this.tweens.step(dt);
       for (const c of this.characters) c?.idle(now);
+      this.nigel.idle(now);
       this.renderer.render(this.scene, this.camera);
     });
+  }
+
+  /** Swaps the room and table, and seats the cast. */
+  setLevel(level, cast) {
+    this.level = level;
+    if (!this.venues[level]) {
+      const venue = new THREE.Group();
+      venue.add(...(level === 'pub' ? [buildPoolTable(), buildPub()] : [buildTable(), buildKitchen()]));
+      this.venues[level] = venue;
+      this.scene.add(venue);
+    }
+    for (const [id, venue] of Object.entries(this.venues)) venue.visible = id === level;
+    this.renderer.setClearColor(level === 'pub' ? 0x2a1a14 : 0x8ed8f0);
+    this.nigel.root.visible = level === 'kitchen';
+    for (let seat = 0; seat < 5; seat++) GLASSES[seat] && this.setDrinks(seat, 0);
+
+    for (const c of this.people.values()) c.root.visible = false;
+    this.characters = [];
+    for (const p of cast) {
+      const c = this.people.get(p.id);
+      const [x, z] = SEATS[p.seat].body;
+      c.root.position.set(x, 0, z);
+      c.root.visible = true;
+      c.seatAt(p.seat);
+      this.characters[p.seat] = c;
+    }
+    this.resize();
+  }
+
+  /** One glass on the table per drink, up to four. */
+  setDrinks(seat, drinks) {
+    const [x, z] = GLASSES[seat];
+    const row = this.glasses[seat];
+    const want = Math.min(4, drinks);
+    while (row.length > want) this.scene.remove(row.pop());
+    while (row.length < want) {
+      const glass = createGlass(this.level === 'pub');
+      glass.position.set(x + (row.length % 2) * 0.3, 0, z + Math.floor(row.length / 2) * 0.3);
+      this.scene.add(glass);
+      row.push(glass);
+    }
   }
 
   makeDealerPuck() {
@@ -101,13 +153,15 @@ export class TableScene {
     const cam = this.camera;
     cam.aspect = w / h;
     cam.clearViewOffset();
-    const elevation = THREE.MathUtils.degToRad(cam.aspect < 1 ? 58 : 48);
+    const elevation = THREE.MathUtils.degToRad(cam.aspect < 1 ? 51 : 44);
     const dir = new THREE.Vector3(0, Math.sin(elevation), Math.cos(elevation));
     // Everything that must stay on screen.
     const points = [
       [-3.62, 0.3, 1.1], [3.62, 0.3, 1.1], [-2.2, 0.8, -3.5], [2.2, 0.8, -3.5],
       [-1.6, 2.15, -3.75], [1.6, 2.15, -3.75], [0, 0, 4.45], [0, 0, -3.9], // 4.45 leaves room for your nameplate
     ].map((p) => new THREE.Vector3(...p));
+    // Keep the skyline windows in frame unless that would shrink the table on a short screen.
+    if (h > 420) points.push(new THREE.Vector3(-3.6, 2.75, -7.3), new THREE.Vector3(3.6, 2.75, -7.3));
 
     const bounds = (d) => {
       cam.position.copy(dir).multiplyScalar(d);
@@ -134,6 +188,14 @@ export class TableScene {
     cam.updateProjectionMatrix();
     for (const c of this.characters) c?.lookAt(cam.position);
     this.onResize();
+  }
+
+  /** If (x, y) in canvas pixels is on Nigel, returns where to put a bubble. */
+  hitNigel(x, y) {
+    const { position, visible } = this.nigel.root;
+    if (!visible) return null;
+    const at = this.project(position.x, position.y + 0.55, position.z);
+    return Math.hypot(x - at.x, y - at.y) < 44 ? this.project(position.x, position.y + 1.3, position.z) : null;
   }
 
   /** World point to CSS pixels relative to the canvas. */
@@ -341,6 +403,7 @@ export class TableScene {
     this.tweens.clear();
     this.clearHand();
     this.dealer.visible = this.deck.visible = false;
+    GLASSES.forEach((_, seat) => this.setDrinks(seat, 0));
     for (const c of this.characters) c?.reset();
   }
 }

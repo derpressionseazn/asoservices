@@ -2,6 +2,7 @@ import { makeDeck } from '../game/deck.js';
 import { evaluate } from '../game/evaluator.js';
 import { isLive } from '../game/betting.js';
 import { weightedPick, applyStyle, STYLES } from './style.js';
+import { drunkStyle, drunkness, misread } from './drinks.js';
 
 /** Starting-hand strength 0..1, based on the Chen formula. AA is 1, 72o is 0. */
 export function preflopStrength([a, b]) {
@@ -57,7 +58,7 @@ function raiseTo(game, legal, style, rng) {
  * Chooses an action for the seat whose turn it is.
  * Returns { type, amount?, bluff, size? } — `type` and `amount` feed game.act().
  */
-export function decide(game, profile, handStyle, rng = Math.random) {
+export function decide(game, profile, handStyle, rng = Math.random, drinks = 0) {
   const seat = game.actor;
   const p = game.players[seat];
   const legal = game.legalActions(seat);
@@ -67,6 +68,7 @@ export function decide(game, profile, handStyle, rng = Math.random) {
     const names = Object.keys(STYLES);
     style = applyStyle(profile, names[Math.floor(rng() * names.length)]);
   }
+  style = drunkStyle(style, drinks);
 
   const opponents = game.players.filter((q, i) => i !== seat && isLive(q)).length;
   const bb = game.blinds[1];
@@ -80,8 +82,14 @@ export function decide(game, profile, handStyle, rng = Math.random) {
     return { type: 'raise', amount, size, bluff };
   };
 
+  // Past a few drinks, sometimes the hand just goes on instinct.
+  if (rng() < drunkness(drinks) * 0.1) {
+    if (legal.canRaise && rng() < 0.35) return raise(true);
+    return call;
+  }
+
   if (game.street === 'preflop') {
-    const s = preflopStrength(p.hole) + (rng() - 0.5) * 0.06;
+    const s = preflopStrength(p.hole) + (rng() - 0.5) * 0.06 + misread(drinks, rng);
     const shorthanded = Math.max(0, 4 - opponents) * 0.035;
     const priceUp = Math.max(0, Math.log2(game.currentBet / bb)) * 0.045;
     const openNeed = style.open - shorthanded + priceUp + stackShare * 0.3 - style.sticky * 0.5;
@@ -98,7 +106,7 @@ export function decide(game, profile, handStyle, rng = Math.random) {
     return passive;
   }
 
-  const eq = equity(p.hole, game.board, rng);
+  const eq = Math.max(0, Math.min(1, equity(p.hole, game.board, rng) + misread(drinks, rng)));
   const adjusted = eq - (opponents - 1) * 0.05;
 
   if (legal.toCall === 0) {

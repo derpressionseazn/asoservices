@@ -15,6 +15,9 @@ export const SEATS = [
 export const DEALER = [[-1.35, 3.1], [-1.5, 2.5], [-0.5, -2.55], [0.5, -2.55], [1.8, 2.55]];
 export const DECK = [[-1.6, 2.6], [-1.45, 2.05], [-0.42, -1.95], [0.42, -1.95], [1.4, 2.0]];
 
+// Each player's drinks: the corner of a two-by-two cluster of mugs.
+export const GLASSES = [[-1.85, 2.35], [-2.45, -0.98], [-0.9, -3.1], [0.6, -3.1], [2.15, -0.98]];
+
 export const POT = [0, -1.35];
 export const MUCK = [0, -2.35]; // folded cards slide here
 export const BOARD_Z = 0.1;

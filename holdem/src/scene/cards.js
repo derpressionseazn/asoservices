@@ -6,7 +6,9 @@ export const CARD_W = 0.8;
 export const CARD_H = 1.12;
 const TEX_W = 160;
 const TEX_H = 224;
-const SUIT_COLORS = ['#1f2440', '#e0314b', '#1769d6', '#14844a']; // four-colour deck, easier on phones
+const BLACK = '#17171c';
+const RED = '#d3202f';
+const SUIT_COLORS = [BLACK, RED, RED, BLACK]; // spades, hearts, diamonds, clubs
 
 function roundRect(c, x, y, w, h, r) {
   c.beginPath();
@@ -38,7 +40,8 @@ function faceMaterial({ r, s }) {
       c.font = '900 88px system-ui, sans-serif';
       c.fillText(RANK_LABELS[r], TEX_W / 2, 92);
       c.font = '112px system-ui, sans-serif';
-      c.fillText(SUIT_SYMBOLS[s], TEX_W / 2, 196);
+      // U+FE0E asks for the plain symbol; phones may otherwise draw an emoji.
+      c.fillText(`${SUIT_SYMBOLS[s]}\uFE0E`, TEX_W / 2, 196);
     })));
   }
   return faces.get(key);

@@ -91,3 +91,11 @@ export function fanfare(happy) {
   const notes = happy ? [523, 659, 784, 1047] : [392, 330, 262];
   notes.forEach((f, i) => tone(ctx.currentTime + i * 0.1, f, 0.18, 0.25));
 }
+
+/** Nigel has an opinion. */
+export function meow() {
+  if (!ready()) return;
+  const at = ctx.currentTime;
+  tone(at, 520, 0.16, 0.16, 'sawtooth', 920);
+  tone(at + 0.14, 900, 0.14, 0.3, 'sawtooth', 430);
+}

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { LINES, BANTER, Script, betLine, isScary } from '../src/ai/dialogue.js';
+import { LINES, BANTER, LORE, STAR_SIGN, starTier, Script, betLine, isScary } from '../src/ai/dialogue.js';
 import { PROFILES } from '../src/ai/profiles.js';
 import { parseCards } from '../src/game/deck.js';
 import { seeded } from './game.test.js';
@@ -42,4 +42,19 @@ test('scary boards', () => {
   assert.equal(isScary(parseCards('Ah Ad 2c')), true);
   assert.equal(isScary(parseCards('5h 6d 7c 9s')), true);
   assert.equal(isScary(parseCards('Ah 9d 2c')), false);
+});
+
+test('Gretchen\'s lore fits a bubble and stays family friendly', () => {
+  assert.ok(LORE.length >= 12);
+  for (const l of LORE) {
+    assert.ok(l.length <= 92, l);
+    assert.doesNotMatch(l, /\b(sex|heats?|knot\w*|mating|rut\w*|breed\w*)\b/i, l);
+  }
+});
+
+test('Tara gets angrier as the game goes on', () => {
+  const tiers = [1, 4, 7, 10, 13, 99].map(starTier);
+  assert.deepEqual(tiers, [0, 1, 2, 3, 4, 4]);
+  const shouting = (tier) => STAR_SIGN[tier].join('').replace(/[^A-Z]/g, '').length / STAR_SIGN[tier].join('').replace(/[^a-z]/gi, '').length;
+  assert.ok(shouting(4) > 0.8 && shouting(0) < 0.2);
 });

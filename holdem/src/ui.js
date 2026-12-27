@@ -5,28 +5,40 @@ import { SEATS, POT } from './scene/layout.js';
 const $ = (id) => document.getElementById(id);
 
 export class UI {
-  constructor(scene, profiles, { onPlateTap }) {
+  constructor(scene, { onPlateTap }) {
     this.scene = scene;
-    this.profiles = profiles;
+    this.cast = [];
     this.hud = $('hud');
     this.seats = SEATS.map((_, seat) => {
-      const profile = profiles.find((p) => p.seat === seat);
-      const plate = document.createElement(profile ? 'button' : 'div');
+      const plate = document.createElement(seat ? 'button' : 'div');
       plate.className = 'plate';
-      plate.style.setProperty('--seat', profile?.css ?? '#22a86b');
+      plate.style.setProperty('--seat', '#22a86b');
       const name = document.createElement('b');
-      name.innerHTML = '<i class="dot"></i>';
-      name.append(profile?.name ?? 'You');
+      name.textContent = 'You';
       const info = document.createElement('span');
       plate.append(name, info);
-      if (profile) plate.addEventListener('click', () => onPlateTap(profile));
+      if (seat) plate.addEventListener('click', () => this.cast[seat] && onPlateTap(this.cast[seat]));
       const tag = document.createElement('div');
       tag.className = 'chip-tag';
       tag.hidden = true;
       this.hud.append(plate, tag);
-      return { plate, info, tag };
+      return { plate, name, info, tag };
     });
     scene.onResize = () => this.layout();
+    this.layout();
+  }
+
+  /** Puts names and colours on the plates for whoever is playing. */
+  setCast(cast) {
+    this.cast = [];
+    for (const p of cast) this.cast[p.seat] = p;
+    this.seats.forEach(({ plate, name }, seat) => {
+      const p = this.cast[seat];
+      plate.style.setProperty('--seat', p?.css ?? '#22a86b');
+      const dot = document.createElement('i');
+      dot.className = 'dot';
+      name.replaceChildren(dot, p?.name ?? 'You');
+    });
     this.layout();
   }
 
@@ -42,7 +54,7 @@ export class UI {
       // The far seats wear their plate on their chest so it clears their cards.
       const far = body && body[1] < 0;
       const anchor = body ? this.scene.project(body[0], far ? 0.48 : -0.25, body[1] + (far ? 0.37 : 0.55)) : this.scene.project(0, 0, 3.5);
-      this.place(plate, anchor, 46);
+      this.place(plate, anchor, plate.offsetWidth / 2);
       this.place(tag, this.scene.project(bet[0], 0, bet[1] + 0.38));
     });
     this.place($('pot-label'), this.scene.project(POT[0], 0, POT[1] + 0.58));
@@ -64,13 +76,16 @@ export class UI {
       const stack = snap.stacks[seat];
       const out = p.out;
       const folded = snap.folded[seat] && !out;
-      info.textContent = out ? 'Out' : folded ? `${stack} · fold` : stack === 0 ? 'ALL IN' : `${stack}`;
+      const money = out ? 'Out' : folded ? `${stack} · fold` : stack === 0 ? 'ALL IN' : `${stack}`;
+      info.textContent = p.drinks && !out ? `${money} 🍺${p.drinks}` : money;
       plate.classList.toggle('out', out);
       plate.classList.toggle('folded', Boolean(folded));
       plate.classList.toggle('active', seat === activeSeat);
       tag.hidden = !snap.bets[seat];
       tag.textContent = snap.bets[seat];
     });
+    // A drink count can widen a plate enough to push it off a narrow screen.
+    this.layout();
     const pot = $('pot-label');
     pot.hidden = !snap.pot;
     pot.textContent = `Pot ${snap.pot}`;
@@ -110,6 +125,16 @@ export class UI {
     setTimeout(() => el.remove(), ms);
   }
 
+  /** A short-lived bubble at any point on the table view. */
+  floating(point, text) {
+    const el = document.createElement('div');
+    el.className = 'bubble';
+    el.textContent = text;
+    this.hud.append(el);
+    this.place(el, { x: point.x, y: Math.max(40, point.y) }, el.offsetWidth / 2);
+    setTimeout(() => el.remove(), 1600);
+  }
+
   clearBubbles() {
     this.hud.querySelectorAll('.bubble').forEach((el) => el.remove());
   }
@@ -140,7 +165,7 @@ export class UI {
   }
 
   /** Shows the action buttons and resolves with the player's choice. */
-  askAction({ legal, pot, currentBet }) {
+  askAction({ legal, pot, currentBet, wobbly = false }) {
     const actions = $('actions');
     const panel = $('raise-panel');
     const slider = $('raise-slider');
@@ -177,7 +202,8 @@ export class UI {
       on(raise, 'click', () => {
         slider.min = legal.minRaiseTo;
         slider.max = legal.maxRaiseTo;
-        slider.value = legal.minRaiseTo;
+        // After a few drinks your thumb is not to be trusted.
+        slider.value = wobbly ? clamp(legal.minRaiseTo + Math.random() * (presets.half - legal.minRaiseTo)) : legal.minRaiseTo;
         label();
         panel.hidden = false;
       });

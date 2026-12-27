@@ -3,9 +3,11 @@
 import { Game } from './game/state.js';
 import { evaluate } from './game/evaluator.js';
 import { PROFILES } from './ai/profiles.js';
+import { LEVELS, awayWords } from './levels.js';
 import { chooseStyle, pickTell } from './ai/style.js';
 import { decide } from './ai/decide.js';
-import { Script, betLine, isScary } from './ai/dialogue.js';
+import { Script, betLine, isScary, LORE, STAR_SIGN, starTier } from './ai/dialogue.js';
+import { addDrink, drunkness, drunkLabel, slur, hazyHint } from './ai/drinks.js';
 import { TableScene } from './scene/scene.js';
 import { UI } from './ui.js';
 import * as audio from './audio.js';
@@ -15,33 +17,47 @@ const HUMAN = 0;
 const MOODS = { rae: 'sly', ashley: 'nervous', gretchen: 'happy', tara: 'wink' };
 
 const scene = new TableScene($('scene'), PROFILES);
-const ui = new UI(scene, PROFILES, {
+const ui = new UI(scene, {
   onPlateTap: (p) => { if (game && !gone.has(p.seat) && $('overlay').hidden) speak(p.seat, 'poke'); },
 });
 
 let game;
+let level = LEVELS.kitchen;
+let cast = []; // the four opponents, in seat order
 const script = new Script();
 let styles = [];
 let betMood = []; // per seat: 'raise' or 'bluff' wording for the bet being made
+let drinks = [0, 0, 0, 0, 0];
+let nextStarAsk = 2; // hand number
+let tableScene = null; // a scripted moment to play once the cards are out
 // Seats that have visibly left. The rules engine is ahead of the animation, so
 // players[i].out would give away the result of an all-in before the cards land.
 const gone = new Set();
 let run = 0; // bumps on restart so an old loop stops quietly
 
-const profileAt = (seat) => PROFILES.find((p) => p.seat === seat);
+const profileAt = (seat) => cast.find((p) => p.seat === seat);
 const nameOf = (seat) => (seat === HUMAN ? 'You' : profileAt(seat).name);
-const seated = () => game.players.map((_, i) => ({ out: gone.has(i) }));
+const seated = () => game.players.map((_, i) => ({ out: gone.has(i), drinks: drinks[i] }));
 const humanFolded = () => game.players[HUMAN].folded;
 const pause = (ms) => scene.tweens.wait(humanFolded() ? ms * 0.55 : ms);
 
 function newGame() {
+  cast = level.cast();
+  scene.setLevel(level.id, cast);
+  ui.setCast(cast);
+  script.away = awayWords(level, cast);
+  $('app').dataset.level = level.id;
   game = new Game({
-    players: [{ id: 'you', name: 'You', isHuman: true }, ...PROFILES.map(({ id, name }) => ({ id, name }))],
+    players: [{ id: 'you', name: 'You', isHuman: true }, ...cast.map(({ id, name }) => ({ id, name }))],
     startingStack: 1000,
     handsPerLevel: 5,
   });
   styles = [];
   gone.clear();
+  nextStarAsk = 2;
+  tableScene = null;
+  drinks = [0, 0, 0, 0, 0];
+  drinks.forEach((_, seat) => setDrinks(seat, 0));
   const snap = { stacks: game.players.map((p) => p.stack), bets: [0, 0, 0, 0, 0], folded: [false, false, false, false, false], pot: 0 };
   snap.stacks.forEach((amount, seat) => scene.setStack(seat, amount));
   ui.update(snap, seated());
@@ -49,10 +65,32 @@ function newGame() {
   ui.setDealer(-1);
 }
 
+// ---------- drinks ----------
+
+function setDrinks(seat, count) {
+  drinks[seat] = count;
+  scene.setDrinks(seat, count);
+  scene.characters[seat]?.setDrunk(drunkness(count));
+  if (seat === HUMAN) {
+    // Your own view starts to swim.
+    const stage = $('stage');
+    stage.style.setProperty('--drunk', drunkness(count));
+    stage.classList.toggle('woozy', count >= 2);
+  }
+}
+
+/** The winner of a pot has one more. */
+function pourDrink(seat) {
+  const before = drunkLabel(drinks[seat]);
+  setDrinks(seat, addDrink(drinks[seat]));
+  scene.characters[seat]?.animate('sip');
+  if (seat === HUMAN && drunkLabel(drinks[seat]) !== before) ui.status(`You drink up. You're ${drunkLabel(drinks[seat]).toLowerCase()}.`);
+}
+
 // ---------- characters ----------
 
 const chance = (p) => Math.random() < p;
-const present = () => PROFILES.filter((p) => !gone.has(p.seat));
+const present = () => cast.filter((p) => !gone.has(p.seat));
 const someone = (exceptSeat) => {
   const pool = present().filter((p) => p.seat !== exceptSeat);
   return pool[Math.floor(Math.random() * pool.length)];
@@ -62,7 +100,8 @@ const someone = (exceptSeat) => {
 const readingTime = (text) => 1500 + text.length * 42;
 
 /** Shows a line over a character's head. Returns it, or null if they had none. */
-function sayText(seat, text, action = '') {
+function sayText(seat, line, action = '') {
+  const text = slur(line, drinks[seat]);
   const ms = readingTime(text);
   ui.bubble(seat, action, { speech: text, ms });
   scene.characters[seat].talk(Math.min(2200, 350 + text.length * 32));
@@ -89,9 +128,71 @@ async function playBanter() {
   const exchange = script.banter(present().map((p) => p.id));
   for (const [id, text] of exchange ?? []) {
     if (token !== run || hand !== game.handNo) return;
-    sayText(PROFILES.find((p) => p.id === id).seat, text);
+    sayText(seatOf(id), text);
     await scene.tweens.wait(readingTime(text) * 0.55);
   }
+}
+
+// ---------- set pieces ----------
+
+const seatOf = (id) => cast.find((p) => p.id === id)?.seat;
+const isHere = (id) => seatOf(id) !== undefined && !gone.has(seatOf(id));
+
+/** Someone else still at the table, to react to a set piece. */
+async function reactTo(seat, situation, odds, token) {
+  const other = someone(seat);
+  if (!other || !chance(odds) || token !== run) return;
+  speak(other.seat, situation);
+  await scene.tweens.wait(1400);
+}
+
+/** Tara needs to know. It goes worse each time. */
+async function askStarSign() {
+  const token = run;
+  const seat = seatOf('tara');
+  const tier = starTier(game.handNo);
+  const text = script.draw(`star/${tier}`, STAR_SIGN[tier]);
+  const tara = scene.characters[seat];
+  if (tier >= 2) {
+    tara.setMood('angry', 3200);
+    tara.animate(tier >= 3 ? 'rage' : 'shake');
+    if (tier >= 3) audio.knock();
+  } else tara.setMood('wink', 2000);
+  sayText(seat, text, tier >= 3 ? '♈♉♊ 💢' : '✨');
+  await scene.tweens.wait(readingTime(text) * 0.75);
+  await reactTo(seat, 'starReact', 0.3 + tier * 0.12, token);
+}
+
+/** Gretchen shares what Gretchen has been reading. */
+async function teachLore() {
+  const token = run;
+  const seat = seatOf('gretchen');
+  const text = script.draw(`lore/${script.away.join()}`, LORE.filter((l) => script.fits(l)));
+  scene.characters[seat].setMood('happy', 2600);
+  scene.characters[seat].animate('wave');
+  sayText(seat, text, '📖 Omegaverse corner');
+  await scene.tweens.wait(readingTime(text) * 0.75);
+  await reactTo(seat, 'loreReact', 0.65, token);
+}
+
+/** At most one scripted moment a hand, so the table doesn't talk over itself. */
+function pickTableScene(e) {
+  if (isHere('tara') && e.handNo >= nextStarAsk) {
+    // The angrier Tara gets, the less Tara waits.
+    nextStarAsk = e.handNo + (starTier(e.handNo) >= 3 ? 2 : 3);
+    return askStarSign;
+  }
+  if (isHere('gretchen') && chance(0.3)) return teachLore;
+  return null;
+}
+
+function idleChatter(e) {
+  const tipsy = present().filter((p) => drinks[p.seat] >= 3);
+  if (tipsy.length && chance(0.35)) speak(tipsy[Math.floor(Math.random() * tipsy.length)].seat, 'tipsy');
+  else if (level.id === 'kitchen' && chance(0.1) && someone(-1)) speak(someone(-1).seat, 'nigel');
+  else if (level.id === 'pub' && chance(0.25) && someone(-1)) speak(someone(-1).seat, 'pub');
+  else if (e.dealer !== HUMAN && chance(0.65)) speak(e.dealer, 'deal');
+  else if (e.handNo > 1 && chance(0.6)) playBanter();
 }
 
 /** The acting character's move, expression and (often) a line. */
@@ -143,7 +244,7 @@ async function showTell(seat, kind) {
 }
 
 function startStyles() {
-  for (const p of PROFILES) {
+  for (const p of cast) {
     if (gone.has(p.seat)) continue;
     const previous = styles[p.seat]?.name;
     styles[p.seat] = chooseStyle(p);
@@ -186,11 +287,11 @@ const animations = {
     game.players.forEach((_, i) => { if (scene.characters[i]) scene.characters[i].root.visible = !gone.has(i); });
     syncStacks(e.snap);
     await scene.moveDealer(e.dealer);
+    tableScene = pickTableScene(e);
     if (e.levelUp) {
       ui.toast(`Blinds up! ${e.blinds[0]}/${e.blinds[1]}, ante ${e.anteSize}`, 1800);
       speakLater(someone(-1).seat, 'blinds', {}, 0);
-    } else if (e.dealer !== HUMAN && chance(0.65)) speak(e.dealer, 'deal');
-    else if (e.handNo > 1 && chance(0.6)) playBanter();
+    } else if (!tableScene) idleChatter(e);
   },
 
   async ante(e) {
@@ -218,6 +319,9 @@ const animations = {
     }
     await Promise.all(jobs);
     $('peek-zone').hidden = false;
+    const moment = tableScene;
+    tableScene = null;
+    if (moment) await moment();
   },
 
   async action(e) {
@@ -305,10 +409,12 @@ const animations = {
         c.animate('slump');
       }
     }
+    for (const seat of winners) pourDrink(seat);
+
     // The winner crows; then somebody who lost has a word.
     const star = winners.find((i) => i !== HUMAN);
     const sore = e.showdown ? game.players.findIndex((p, i) => i !== HUMAN && !p.folded && !winners.includes(i)) : -1;
-    if (star !== undefined) speakLater(star, e.showdown ? 'win' : 'steal', {}, 250);
+    if (star !== undefined) speakLater(star, chance(0.3) ? 'drink' : e.showdown ? 'win' : 'steal', {}, 250);
     else if (someone(-1)) speakLater(sore >= 0 ? sore : someone(-1).seat, sore >= 0 && chance(0.5) ? 'lose' : 'humanWin', {}, 250);
     if (star !== undefined && sore >= 0 && chance(0.7)) speakLater(sore, 'lose', {}, 2100);
 
@@ -375,10 +481,10 @@ async function takeTurn(token) {
   let move;
   if (seat === HUMAN) {
     audio.yourTurn();
-    ui.status(`Your turn · ${describeHero()}`);
+    ui.status(`Your turn · ${hazyHint(describeHero(), drinks[HUMAN])}`);
     // Dawdle and somebody will mention it.
     const nags = [14000, 34000].map((ms) => setTimeout(() => { if (token === run && someone(-1)) speak(someone(-1).seat, 'hurry'); }, ms));
-    move = await ui.askAction({ legal: game.legalActions(), pot: game.potWithBets, currentBet: game.currentBet });
+    move = await ui.askAction({ legal: game.legalActions(), pot: game.potWithBets, currentBet: game.currentBet, wobbly: drinks[HUMAN] >= 3 });
     nags.forEach(clearTimeout);
     if (token !== run || !move) return null;
     ui.status('');
@@ -388,7 +494,7 @@ async function takeTurn(token) {
     scene.characters[seat].setMood(p.id === 'ashley' ? 'nervous' : 'neutral');
     await pause(450 + Math.random() * 550);
     if (token !== run) return null;
-    move = decide(game, p, styles[seat]);
+    move = decide(game, p, styles[seat], Math.random, drinks[seat]);
     betMood[seat] = betLine(move.bluff);
     if (pickTell({ bluff: move.bluff }) === 'bluff') showTell(seat, 'bluff');
   }
@@ -414,10 +520,14 @@ async function play() {
       const human = game.players[HUMAN];
       const place = human.out ? game.players.filter((p) => !p.out).length + 1 : 1;
       const suffix = ['st', 'nd', 'rd'][place - 1] ?? 'th';
-      ui.status(human.out ? `Out in ${place}${suffix} place` : 'Table champion!');
+      ui.status(human.out ? `Out in ${place}${suffix} place` : `${level.name} champion!`);
       ui.toast(human.out ? `💸 Game over — you finished ${place}${suffix}.` : '🏆 You win the table!');
       audio.fanfare(!human.out);
-      if (await ui.askNext('Play Again ↻')) restart();
+      const moveUp = !human.out && level.id === 'kitchen';
+      if (await ui.askNext(moveUp ? 'Head to Mrs. Murphy’s ☘ ▶' : 'Play Again ↻')) {
+        if (moveUp) startLevel('pub');
+        else showMenu();
+      }
       return;
     }
     if (!(await ui.askNext('Next Hand ▶'))) return;
@@ -458,6 +568,15 @@ soundButton.addEventListener('click', () => {
 });
 showSound();
 
+$('scene').addEventListener('click', (e) => {
+  const box = e.currentTarget.getBoundingClientRect();
+  const nigel = scene.hitNigel(e.clientX - box.left, e.clientY - box.top);
+  if (!nigel) return;
+  audio.meow();
+  scene.nigel.hop();
+  ui.floating(nigel, `Nigel: ${script.draw('nigel', ['Mrrp.', 'Prrrrt.', 'Meow.', '*slow blink*', '*knocks a chip off*'])}`);
+});
+
 $('peek-zone').addEventListener('click', () => {
   audio.flip();
   scene.toggleHeroCards();
@@ -479,20 +598,36 @@ $('roster').replaceChildren(...PROFILES.map((p) => {
   const li = document.createElement('li');
   li.style.setProperty('--seat', p.css);
   const name = document.createElement('b');
-  name.textContent = `${p.emote} ${p.name}. `;
+  name.textContent = `${p.emote} ${p.name}${p.id === 'tony' ? ' (at Mrs. Murphy’s)' : ''}. `;
   li.append(name, p.blurb);
   return li;
 }));
 
-const start = $('start-btn');
-start.disabled = false;
-start.textContent = 'Deal me in! 🃏';
-start.addEventListener('click', () => {
+function startLevel(id) {
   audio.unlock();
+  level = LEVELS[id];
   $('overlay').hidden = true;
   audio.clack(5);
-  play();
-}, { once: true });
+  restart();
+}
+
+/** Back to the start screen to choose a venue. */
+function showMenu() {
+  run++;
+  ui.cancel();
+  scene.reset();
+  $('peek-zone').hidden = true;
+  newGame();
+  $('overlay').hidden = false;
+  ui.status('Ready when you are');
+}
+
+for (const [button, id, label] of [['start-btn', 'kitchen', 'Kitchen Table 🃏'], ['pub-btn', 'pub', 'Mrs. Murphy’s ☘']]) {
+  const el = $(button);
+  el.disabled = false;
+  el.textContent = label;
+  el.addEventListener('click', () => startLevel(id));
+}
 ui.status('Ready when you are');
 newGame();
 window.__booted = true;

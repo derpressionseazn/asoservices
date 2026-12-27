@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Game } from '../src/game/state.js';
-import { PROFILES } from '../src/ai/profiles.js';
+import { FRIENDS as PROFILES } from '../src/levels.js';
 import { chooseStyle } from '../src/ai/style.js';
 import { decide, preflopStrength, equity } from '../src/ai/decide.js';
 import { parseCards } from '../src/game/deck.js';
