@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#ff7a59">
+  <title>Kitchen Table Hold'em</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🃏</text></svg>">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js" } }
+  </script>
+</head>
+<body>
+  <main id="app">
+    <header id="topbar">
+      <div id="blinds">Blinds 10/20</div>
+      <button id="sound-btn" class="icon-btn" type="button" aria-label="Sound on or off">🔊</button>
+      <button id="restart-btn" class="icon-btn" type="button" aria-label="Restart game">↻</button>
+    </header>
+
+    <section id="stage">
+      <canvas id="scene"></canvas>
+      <div id="hud"></div>
+      <div id="pot-label" hidden></div>
+      <div id="toast" hidden></div>
+      <button id="peek-zone" type="button" aria-label="Tap to hide or show your cards" hidden></button>
+    </section>
+
+    <footer id="panel">
+      <div id="status" role="status" aria-live="polite">Loading…</div>
+
+      <div id="raise-panel" hidden>
+        <div class="row presets">
+          <button type="button" data-preset="min">Min</button>
+          <button type="button" data-preset="half">½ Pot</button>
+          <button type="button" data-preset="pot">Pot</button>
+          <button type="button" data-preset="max">All in</button>
+        </div>
+        <input id="raise-slider" type="range" aria-label="Raise amount">
+        <div class="row">
+          <button id="raise-cancel" type="button" class="btn grey">Back</button>
+          <button id="raise-confirm" type="button" class="btn green">Raise</button>
+        </div>
+      </div>
+
+      <div id="actions" class="row" hidden>
+        <button id="fold-btn" type="button" class="btn red">Fold</button>
+        <button id="call-btn" type="button" class="btn blue">Check</button>
+        <button id="raise-btn" type="button" class="btn green">Raise</button>
+      </div>
+
+      <div class="row">
+        <button id="next-btn" type="button" class="btn yellow" hidden>Next Hand ▶</button>
+      </div>
+    </footer>
+
+    <div id="overlay">
+      <div class="card-box">
+        <h1 id="overlay-title">Kitchen Table<br>Hold'em</h1>
+        <p id="overlay-text">Outlast Rae, Ashley, Gretchen and Tara. Watch for their tells.</p>
+        <ul id="roster"></ul>
+        <button id="start-btn" type="button" class="btn yellow" disabled>Loading…</button>
+        <!-- STUB: multi-table tournament mode is not built. The single-table game is already last player standing. -->
+        <button id="tournament-btn" type="button" class="btn grey" disabled>Multi-table tournament (coming soon)</button>
+      </div>
+    </div>
+  </main>
+
+  <noscript><p>This game needs JavaScript.</p></noscript>
+  <script type="module" src="src/main.js"></script>
+  <script>
+    // Plain script, so it still runs if the module (or the CDN) fails to load.
+    addEventListener('error', function () { window.__bootFailed = true; }, true);
+    setTimeout(function () {
+      if (window.__booted) return;
+      var t = document.getElementById('overlay-text');
+      var b = document.getElementById('start-btn');
+      t.textContent = 'The game could not load. Check your connection (Three.js comes from cdn.jsdelivr.net) and reload.';
+      b.textContent = 'Reload';
+      b.disabled = false;
+      b.onclick = function () { location.reload(); };
+    }, 9000);
+  </script>
+</body>
+</html>
