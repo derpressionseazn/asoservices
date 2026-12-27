@@ -31,7 +31,7 @@ Needs Node 20 or newer:
 npm test        # same as: node --test
 ```
 
-Covers the hand evaluator, betting rules (side pots, short all-ins, heads-up blinds, rotating antes), dialogue, 200 random games
+Covers the hand evaluator, betting rules (side pots, short all-ins, heads-up blinds, rotating antes), dialogue, drinks, 200 random games
 for chip conservation, and checks that the four characters really do play differently.
 
 ## Deploy
@@ -59,7 +59,7 @@ src/ui.js         nameplates, bubbles, action bar
 src/audio.js      Web Audio sound effects
 src/game/         deck, evaluator, betting rules, game state (no DOM)
 src/ai/           character profiles, per-hand style, decisions, dialogue (no DOM)
-src/scene/        Three.js table, kitchen, cards, chips, characters, tweens
+src/scene/        Three.js table, kitchen, skyline, cards, chips, characters, Nigel, tweens
 tests/
 ```
 
@@ -67,6 +67,17 @@ tests/
 - Hairstyles, tattoos, jewellery: `src/scene/characters.js`; faces: `src/scene/face.js`
 - Everything the characters say: `src/ai/dialogue.js` (keep lines under 72 characters so they fit a phone)
 - Table and floor: `src/scene/table.js`
+
+## Drinks, set pieces and Nigel
+
+- **Drinks:** winning a pot pours that player one (up to 6). Opponents play looser and pushier, misread their
+  hands, slur and sway. Drink up yourself and the view starts to rock, your hand hint gets vague and the
+  raise slider no longer starts at the minimum. Drinks reset on restart. The sway is off if your device
+  asks for reduced motion. Rules are in `src/ai/drinks.js`.
+- **Tara** asks for your star sign every few hands, angrier as the hand number climbs.
+- **Gretchen** sometimes explains Omegaverse lore, kept family friendly.
+- **Nigel**, a gray cat with white stripes, walks the counter. Tap him.
+- The three windows show a painted Chicago skyline (`src/scene/skyline.js`).
 
 ## Dealer and antes
 

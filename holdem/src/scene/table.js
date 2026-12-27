@@ -1,6 +1,9 @@
 import * as THREE from 'three';
 import { toon, flat, canvasTexture } from './materials.js';
 import { TABLE, BOARD_Z, boardX } from './layout.js';
+import { skylineTexture } from './skyline.js';
+
+export const WINDOWS = [-2.75, 0, 2.75];
 
 const rand = (seed) => () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
 
@@ -81,7 +84,7 @@ export function buildTable() {
   return group;
 }
 
-/** Tier 1 setting: a cheerful kitchen. Cheap boxes and two canvas textures. */
+/** Tier 1 setting: a cheerful kitchen. Cheap boxes and a few canvas textures. */
 export function buildKitchen() {
   const group = new THREE.Group();
 
@@ -112,28 +115,33 @@ export function buildKitchen() {
     return m;
   };
 
-  // Counter along the wall.
+  // Three tall windows share one panorama.
+  const view = skylineTexture();
+  WINDOWS.forEach((x, i) => {
+    const pane = view.clone();
+    pane.repeat.set(1 / 3, 1);
+    pane.offset.set(i / 3, 0);
+    const glass = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 3.3), new THREE.MeshBasicMaterial({ map: pane }));
+    glass.position.set(x, 1.55, -7.3);
+    group.add(glass);
+    for (const dx of [-1.3, 0, 1.3]) box(dx ? 0.14 : 0.06, 3.5, 0.08, 0xffffff, x + dx, 1.55, -7.26);
+    for (const y of [-0.12, 2.35, 3.24]) box(2.74, y === 2.35 ? 0.06 : 0.14, 0.08, 0xffffff, x, y, -7.26);
+  });
+
+  // Counter below the windows: Nigel's favourite shelf.
   box(9, 1.6, 1.1, 0xffc857, 0, -1.1, -6.7);
   box(9.2, 0.18, 1.25, 0xf4f1ea, 0, -0.21, -6.68);
   for (let x = -3.6; x <= 3.6; x += 1.8) box(0.5, 0.1, 0.06, 0x8a5a2b, x, -0.55, -6.12);
 
-  // Window with a sky and a sun.
-  box(2.6, 1.8, 0.1, 0xffffff, 0, 1.7, -7.33);
-  box(2.3, 1.5, 0.1, 0x5cc4ff, 0, 1.7, -7.3);
-  const sun = new THREE.Mesh(new THREE.CircleGeometry(0.33, 20), flat(0xffe14d));
-  sun.position.set(0.6, 2.05, -7.23);
-  group.add(sun);
-  box(0.08, 1.5, 0.04, 0xffffff, 0, 1.7, -7.22);
-
   // Fridge, kettle, fruit bowl.
-  box(1.7, 4.2, 1.2, 0xff7aa2, -4.6, 0.2, -6.5);
-  box(0.1, 1.0, 0.12, 0xffffff, -3.95, 0.9, -5.85);
-  const kettle = new THREE.Mesh(new THREE.SphereGeometry(0.42, 14, 10), toon(0xff5a4d));
-  kettle.position.set(2.4, 0.2, -6.6);
+  box(1.7, 4.2, 1.2, 0xff7aa2, -5.6, 0.2, -6.5);
+  box(0.1, 1.0, 0.12, 0xffffff, -4.95, 0.9, -5.85);
+  const kettle = new THREE.Mesh(new THREE.SphereGeometry(0.4, 14, 10), toon(0xff5a4d));
+  kettle.position.set(3.95, 0.2, -6.6);
   group.add(kettle);
   [0xff5a4d, 0xffa62b, 0xa4de3c].forEach((color, i) => {
-    const fruit = new THREE.Mesh(new THREE.SphereGeometry(0.24, 10, 8), toon(color));
-    fruit.position.set(-2.4 + i * 0.36, 0.08 + (i === 1 ? 0.14 : 0), -6.55);
+    const fruit = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 8), toon(color));
+    fruit.position.set(-4.2 + i * 0.32, 0.08 + (i === 1 ? 0.13 : 0), -6.55);
     group.add(fruit);
   });
   return group;

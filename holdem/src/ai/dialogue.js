@@ -186,3 +186,70 @@ export function isScary(board) {
   const run = ranks.some((r, i) => i + 3 < ranks.length && ranks[i + 3] - r <= 4);
   return Math.max(...suits) >= 3 || ranks.length < board.length || run;
 }
+
+// ---------- drinks and Nigel ----------
+
+const EXTRAS = {
+  rae: {
+    drink: ['Winner drinks. I don\'t make the rules. I do.', 'Pour it like you mean it.', 'Hydration. Sort of.'],
+    tipsy: ['I can feel my tattoos. All of them.', 'I love you guys. I\'m still taking your money.', 'Is the table moving or am I just winning?'],
+    nigel: ['Nigel, stop looking at my cards.', 'That cat knows what I\'m holding.'],
+    loreReact: ['Gretchen. It is poker night.', 'So which one am I? Choose carefully.', 'I\'d be the alpha. Obviously. Don\'t look at Ashley.'],
+    starReact: ['Tara, I will fold YOU.', 'Just tell Tara something so we can play.'],
+  },
+  ashley: {
+    drink: ['A small one. A medium one. Fine, that one.', 'I\'m having water. This is not water.', 'Winner\'s drink. For my nerves.'],
+    tipsy: ['I\'m not drunk, I\'m statistically loose.', 'Did you know cards are just little paper?', 'I feel brave. Someone stop me.'],
+    nigel: ['Nigel is the only calm one here.', 'Is Nigel allowed on the counter? Is he?'],
+    loreReact: ['Why do you know so much about this?', 'I\'m writing this down and I don\'t know why.', 'Please can we just play cards.'],
+    starReact: ['Just say Libra. It\'s the safest one.', 'Oh no, Tara\'s doing the voice.'],
+  },
+  gretchen: {
+    drink: ['Ooh, a winner\'s tipple!', 'Just a splash, dear. Keep splashing.', 'To my own good fortune!'],
+    tipsy: ['My glasses have gone all swimmy.', 'I love this table. I love THAT table. Oh.', 'Who gave the floor a tilt?'],
+    nigel: ['Nigel, sweetie, come see your auntie.', 'Such a handsome stripy boy!'],
+    loreReact: ['Thank you for asking. No one asked.', 'I have diagrams if anyone\'s interested.'],
+    starReact: ['I\'m whatever makes you happy, dear.', 'Is it rising or falling? I forget.'],
+  },
+  tara: {
+    drink: ['I drink to the version of me who lost.', 'The glass requested me.', 'Liquid prophecy.'],
+    tipsy: ['I can hear colours and they are all bluffing.', 'Nigel and I have switched places.', 'The floor is a suggestion.'],
+    nigel: ['Nigel is a Scorpio. He told me.', 'The cat and I have an arrangement.'],
+    loreReact: ['Omegas are a water sign. Don\'t argue.', 'I knew a beta once. He was a Virgo.'],
+    starReact: ['You will answer eventually.', 'I\'m not upset. I\'m charting.'],
+  },
+};
+for (const [id, byKey] of Object.entries(EXTRAS)) Object.assign(LINES[id], byKey);
+
+/** Gretchen's lectures. Fandom world-building only, kept family friendly. */
+export const LORE = [
+  'Omegaverse primer! Everyone\'s an Alpha, a Beta or an Omega. On top of boy or girl!',
+  'Alphas are the bossy protective ones. Think Rae with a clipboard.',
+  'Betas are the steady ones. Somebody has to remember to pay the electric bill.',
+  'Omegas are often the heart of the pack. Sensitive, clever, and very into soft blankets.',
+  'Everyone has a scent! Pine, vanilla, rain on pavement. It says how they\'re feeling.',
+  'Omegas build nests: pillows, blankets, a jumper stolen from someone they like.',
+  'Scent blockers are for people who\'d rather their feelings didn\'t fill the lift.',
+  'A pack is a chosen family. Like us, but with more growling and better communication.',
+  'Alphas have an "Alpha voice" that makes people listen. Ashley has one. It\'s a squeak.',
+  'A bond mark means a pair can sense each other\'s moods. I\'d hate that at poker.',
+  'Some stories have secret Omegas posing as Betas. Terribly dramatic. I adore it.',
+  'It all grew out of fan fiction. Writers kept borrowing each other\'s rules. Community!',
+  'Purring! Some of them purr when content. Nigel is, therefore, an honorary Omega.',
+  'Every author changes the rules, so if someone says "that\'s not canon," there isn\'t one.',
+  'Suppressants show up a lot. They let a character hide their designation at work.',
+  '"Designation" is the polite word for which one you are. Never ask at a dinner party.',
+  'Found family is the real appeal, dears. That and everybody smelling lovely.',
+];
+
+/** Tara's question, one tier angrier at a time. */
+export const STAR_SIGN = [
+  ['So, friend. What\'s your star sign?', 'Before we go on: what\'s your sign?', 'Quick one. When\'s your birthday?'],
+  ['You didn\'t answer. Star sign?', 'I\'m still wondering about your sign.', 'You fold like a Cancer. Are you a Cancer?'],
+  ['Why won\'t you tell me your sign?', 'Only a Gemini would dodge this long.', 'Month. Just give me the month.'],
+  ['WHAT. IS. YOUR. SIGN.', 'I have charts laid out and a BLANK where you go.', 'Are you a Capricorn? BLINK. IF. CAPRICORN.'],
+  ['TELL ME YOUR SIGN OR I FLIP THIS TABLE.', 'MERCURY IS IN RETROGRADE AND SO IS MY PATIENCE!', 'SIGN! SIGN! SIIIIIGN!', 'I WILL READ YOUR CHART FROM YOUR DENTAL RECORDS!'],
+];
+
+/** Gets angrier the longer the game runs. */
+export const starTier = (handNo) => Math.min(STAR_SIGN.length - 1, Math.floor((handNo - 1) / 3));

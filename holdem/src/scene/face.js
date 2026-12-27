@@ -12,10 +12,13 @@ const MOODS = {
   happy:   { lid: 0.3, brow: [-5, -3], look: [0, 0], mouth: 'grin' },
   wink:    { lid: 0.2, brow: [-4, -4], look: [2, 0], mouth: 'smirk', wink: true },
   sad:     { lid: 0.35, brow: [-7, 6], look: [0, 4], mouth: 'frown' },
+  angry:   { lid: 0.12, brow: [13, -10], look: [0, 0], mouth: 'shout' },
 };
 
-export function drawFace(c, p, mood, { blink = false, talk = false } = {}) {
-  const m = MOODS[mood] || MOODS.neutral;
+export function drawFace(c, p, mood, { blink = false, talk = false, drunk = 0 } = {}) {
+  const base = MOODS[mood] || MOODS.neutral;
+  // Drinking droops the eyelids and reddens the cheeks and nose.
+  const m = { ...base, lid: Math.min(0.62, base.lid + drunk * 0.34) };
   const ink = '#2a1a1c';
   c.clearRect(0, 0, 256, 256);
   c.lineCap = c.lineJoin = 'round';
@@ -23,7 +26,7 @@ export function drawFace(c, p, mood, { blink = false, talk = false } = {}) {
   // Soft cheeks and nose shading.
   for (const x of [58, 198]) {
     const g = c.createRadialGradient(x, 156, 2, x, 156, 28);
-    g.addColorStop(0, 'rgba(214,84,84,0.34)');
+    g.addColorStop(0, `rgba(214,84,84,${0.34 + drunk * 0.45})`);
     g.addColorStop(1, 'rgba(214,84,84,0)');
     c.fillStyle = g;
     c.fillRect(x - 30, 126, 60, 60);
@@ -83,6 +86,11 @@ export function drawFace(c, p, mood, { blink = false, talk = false } = {}) {
     c.stroke();
   });
 
+  if (drunk > 0.3) {
+    c.fillStyle = `rgba(214,70,70,${drunk * 0.45})`;
+    c.beginPath(); c.ellipse(128, 155, 17, 12, 0, 0, 7); c.fill();
+  }
+
   // Nose.
   c.strokeStyle = 'rgba(110,50,35,0.55)'; c.lineWidth = 4;
   c.beginPath(); c.moveTo(118, 156); c.quadraticCurveTo(128, 163, 138, 156); c.stroke();
@@ -90,7 +98,7 @@ export function drawFace(c, p, mood, { blink = false, talk = false } = {}) {
   // Mouth.
   const y = 192;
   const line = (...q) => { c.beginPath(); c.moveTo(q[0], q[1]); c.quadraticCurveTo(q[2], q[3], q[4], q[5]); c.stroke(); };
-  if (talk || m.mouth === 'grin') {
+  if (talk || m.mouth === 'grin' || m.mouth === 'shout') {
     const depth = talk ? 21 : 26;
     const half = talk ? 21 : 34;
     c.beginPath();

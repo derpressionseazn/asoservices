@@ -298,11 +298,12 @@ export function createCharacter(profile, tweens) {
   let talkUntil = 0;
   let nextBlink = 1500 + Math.random() * 3000;
   let shown = '';
+  let drunk = 0;
   const paint = (blink, talk) => {
-    const key = `${mood}${blink}${talk}`;
+    const key = `${mood}${blink}${talk}${drunk}`;
     if (key === shown) return; // only touch the texture when the face changes
     shown = key;
-    drawFace(ctx, profile, mood, { blink, talk });
+    drawFace(ctx, profile, mood, { blink, talk, drunk });
     tex.needsUpdate = true;
   };
 
@@ -313,6 +314,8 @@ export function createCharacter(profile, tweens) {
       mood = next;
       if (ms) tweens.wait(ms).then(() => { if (token === moodToken) mood = 'neutral'; });
     },
+    /** 0 is sober, 1 is hammered. */
+    setDrunk(value) { drunk = value; },
     /** Moves the mouth for a while. */
     talk(ms) { talkUntil = performance.now() + ms; },
     lookAt(target) {
@@ -323,7 +326,8 @@ export function createCharacter(profile, tweens) {
     idle(t) {
       const seat = profile.seat;
       torso.scale.x = 1 + Math.sin(t / 700 + seat * 1.7) * 0.012;
-      skull.rotation.z = Math.sin(t / 1700 + seat * 2.1) * 0.035;
+      skull.rotation.z = Math.sin(t / 1700 + seat * 2.1) * (0.035 + drunk * 0.16);
+      pose.rotation.z = Math.sin(t / 1100 + seat) * drunk * 0.09; // swaying in the chair
       for (const e of earrings) e.rotation.z = Math.sin(t / 420) * 0.13;
       if (t > nextBlink + 130) nextBlink = t + 1800 + Math.random() * 3600;
       const talking = t < talkUntil;
@@ -339,6 +343,8 @@ export function createCharacter(profile, tweens) {
         sway: [1000, (k) => { rig.rotation.z = wave(2)(k) * 0.09; }],
         wave: [1000, (k) => { arms[1].rotation.z = wave(1)(k) * 1.9 + wave(7)(k) * 0.18; }],
         shrug: [800, (k) => { arms.forEach((a, i) => { a.position.y = 0.33 + wave(1)(k) * 0.12; a.rotation.z = (i ? 1 : -1) * wave(1)(k) * 0.5; }); }],
+        sip: [950, (k) => { const lift = Math.sin(Math.min(1, k * 1.25) * Math.PI); arms[1].rotation.x = -lift * 1.25; arms[1].rotation.z = -lift * 0.45; rig.rotation.x = -lift * 0.1; }],
+        rage: [900, (k) => { rig.position.x = wave(14)(k) * 0.07; rig.position.y = Math.abs(wave(4)(k)) * 0.12; arms.forEach((a, i) => { a.rotation.z = (i ? 1 : -1) * wave(1)(k) * 1.6; }); }],
         slump: [800, (k) => { rig.position.y = -wave(1)(k) * 0.14; rig.rotation.x = wave(1)(k) * 0.12; }],
       };
       const [ms, fn] = moves[kind] || moves.hop;
@@ -348,6 +354,8 @@ export function createCharacter(profile, tweens) {
       moodToken++;
       mood = 'neutral';
       talkUntil = 0;
+      drunk = 0;
+      pose.rotation.z = 0;
       rig.position.set(0, 0, 0);
       rig.rotation.set(0, 0, 0);
       arms.forEach((a) => { a.rotation.set(0, 0, 0); a.position.y = 0.33; });
