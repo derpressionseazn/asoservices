@@ -7,8 +7,10 @@ import { seeded } from './game.test.js';
 
 test('every character has something to say in every situation', () => {
   const situations = Object.keys(LINES.rae).sort();
-  for (const { id } of PROFILES) {
-    assert.deepEqual(Object.keys(LINES[id]).sort(), situations, id);
+  for (const { id, parody } of PROFILES) {
+    // The parodies of real people stay out of the Omegaverse chat.
+    const expected = parody ? situations.filter((s) => s !== 'loreReact') : situations;
+    assert.deepEqual(Object.keys(LINES[id]).sort(), expected, id);
     for (const [k, lines] of Object.entries(LINES[id])) {
       assert.ok(lines.length, `${id}/${k}`);
       for (const l of lines) assert.ok(l.length <= 72, `too long for a phone bubble: ${l}`);

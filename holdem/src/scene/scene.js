@@ -30,14 +30,7 @@ export class TableScene {
     this.scene.add(sun);
     this.venues = {};
 
-    // Everyone is built once; setLevel decides who is in the room.
-    this.people = new Map();
-    for (const p of profiles) {
-      const c = createCharacter(p, this.tweens);
-      c.root.visible = false;
-      this.scene.add(c.root);
-      this.people.set(p.id, c);
-    }
+    this.people = new Map(); // built the first time someone sits down
     this.characters = [];
     this.level = 'kitchen';
 
@@ -59,7 +52,7 @@ export class TableScene {
     this.dealer = this.makeDealerPuck();
     this.buildDeckPile();
     this.onResize = () => {};
-    this.setLevel('kitchen', profiles.filter((p) => p.id !== 'tony'));
+    this.setLevel('kitchen', profiles.slice(0, 4));
 
     this.clock = performance.now();
     this.renderer.setAnimationLoop((now) => {
@@ -70,6 +63,32 @@ export class TableScene {
       this.nigel.idle(now);
       this.renderer.render(this.scene, this.camera);
     });
+  }
+
+  /** A head-and-shoulders picture of a character, as a data URL. */
+  portrait(profile) {
+    const studio = new THREE.Scene();
+    const sun = new THREE.DirectionalLight(0xffffff, 1.4);
+    sun.position.set(3, 8, 6);
+    studio.add(new THREE.HemisphereLight(0xffffff, 0xc9986a, 1.7), sun);
+    const c = createCharacter(profile, this.tweens);
+    c.seatAt(2);
+    c.idle(0);
+    studio.add(c.root);
+    const camera = new THREE.PerspectiveCamera(19, 1, 0.5, 20);
+    camera.position.set(0, 0.8 + 2.5, -0.4 + 4.33);
+    camera.lookAt(0, 0.8, -0.4);
+    const ratio = this.renderer.getPixelRatio();
+    const background = this.renderer.getClearColor(new THREE.Color()).getHex();
+    this.renderer.setPixelRatio(1);
+    this.renderer.setSize(144, 144, false);
+    this.renderer.setClearColor(0xf3ecdd);
+    this.renderer.render(studio, camera);
+    const url = this.renderer.domElement.toDataURL();
+    this.renderer.setClearColor(background);
+    this.renderer.setPixelRatio(ratio);
+    this.resize();
+    return url;
   }
 
   /** Swaps the room and table, and seats the cast. */
@@ -89,7 +108,12 @@ export class TableScene {
     for (const c of this.people.values()) c.root.visible = false;
     this.characters = [];
     for (const p of cast) {
-      const c = this.people.get(p.id);
+      let c = this.people.get(p.id);
+      if (!c) {
+        c = createCharacter(p, this.tweens);
+        this.scene.add(c.root);
+        this.people.set(p.id, c);
+      }
       const [x, z] = SEATS[p.seat].body;
       c.root.position.set(x, 0, z);
       c.root.visible = true;

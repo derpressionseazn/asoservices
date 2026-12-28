@@ -12,7 +12,48 @@ const GOLD = 0xe3b23c;
 
 const mirror = (fn) => [-1, 1].flatMap(fn);
 
+/** Ringlets scattered over the skull, leaving the face clear. */
+function curls(count, radius, size, lowest) {
+  return Array.from({ length: count }, (_, i) => {
+    const y = 1 - ((i + 0.5) / count) * (1 - lowest);
+    const ring = Math.sqrt(1 - y * y);
+    const turn = i * 2.39996;
+    const [x, z] = [Math.cos(turn) * ring, Math.sin(turn) * ring];
+    if (z > 0.3 && y < 0.62) return null;
+    return ball(size * (0.85 + ((i * 7) % 5) * 0.07), [x * radius, y * radius + 0.03, z * radius - 0.03]);
+  }).filter(Boolean);
+}
+
 const HAIR = {
+  /** Short, tight auburn curls. */
+  seamus: () => ({
+    base: [hairCap(0.485, 1.3, -0.6), ...curls(90, 0.47, 0.085, -0.15)],
+    shine: curls(17, 0.54, 0.045, 0.25),
+  }),
+
+  /** Loose blond curls down over the ears. */
+  austin: () => ({
+    base: [hairCap(0.49, 1.35, -0.62), ...curls(70, 0.49, 0.125, -0.45)],
+    shine: curls(19, 0.59, 0.055, 0),
+  }),
+
+  /** Cropped close. */
+  brandon: () => ({
+    base: [hairCap(0.477, 1.28, -0.66)],
+    shine: [hairCap(0.479, 0.45, -0.5)],
+  }),
+
+  /** A floppy dark mop falling over the forehead. */
+  timothee: () => ({
+    base: [
+      hairCap(0.495, 1.42, -0.62),
+      ...curls(45, 0.48, 0.12, -0.35),
+      lock([[-0.12, 0.5, 0.1], [0.12, 0.45, 0.36], [0.28, 0.3, 0.42], [0.3, 0.16, 0.44]], 0.12, 0.035),
+      lock([[-0.14, 0.5, 0.08], [-0.3, 0.38, 0.3], [-0.42, 0.14, 0.28], [-0.45, -0.08, 0.2]], 0.11, 0.03),
+    ],
+    shine: [lock([[-0.14, 0.56, 0.14], [0.08, 0.52, 0.38], [0.24, 0.38, 0.47], [0.3, 0.24, 0.49]], 0.04, 0.015)],
+  }),
+
   /** Swept back into a ponytail that falls over one shoulder. */
   tony: () => {
     const tail = [[0, 0.16, -0.46], [0.36, 0.14, -0.46], [0.56, -0.16, -0.24], [0.54, -0.55, 0.02], [0.44, -0.92, 0.12]];
@@ -168,7 +209,7 @@ function buildArms(p, rig) {
   const bare = p.id === 'rae';
   let upperMat = toon(p.color);
   let foreMat = p.id === 'tara' ? skin : upperMat;
-  const girth = p.male ? 1.18 : 1;
+  const girth = p.slim ? 1 : p.male ? 1.18 : 1;
   if (bare) {
     upperMat = toon(0xffffff).clone();
     upperMat.map = tattooTexture(p.skin);
@@ -209,7 +250,7 @@ function buildBody(p, rig) {
   const lathe = (pts) => new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), 28);
   const torso = new THREE.Mesh(lathe(profile), toon(p.color));
   torso.scale.z = 0.66;
-  const broad = p.male ? 1.2 : 1;
+  const broad = p.slim ? 1.03 : p.male ? 1.2 : 1;
   torso.scale.x = broad;
   const skin = toon(p.skin);
   const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.14, 0.34, 16), skin);
@@ -217,11 +258,26 @@ function buildBody(p, rig) {
   rig.add(torso, neck);
 
   // Skin above the neckline, so clothes read as clothes.
-  const cut = { rae: 0.52, tara: 0.42, ashley: 0.3, gretchen: 0.3, tony: 0.34 }[p.id];
+  const cut = { rae: 0.52, tara: 0.42, ashley: 0.3, gretchen: 0.3, tony: 0.34, seamus: 0.3, austin: 0.34, brandon: 0.36, timothee: 0.26 }[p.id];
   const chest = new THREE.Mesh(ball(0.26, [0, 0.42, 0.085], [cut * 2, 0.8, 0.8]), skin);
   rig.add(chest);
 
-  if (p.id === 'tony') { // open collar and a button placket
+  if (p.id === 'brandon') { // suit: shirt front, tie and lapels
+    rig.add(new THREE.Mesh(ball(0.3, [0, 0.14, 0.085], [0.55, 1.1, 0.8]), toon(0xf4f1e8)));
+    rig.add(new THREE.Mesh(lock([[0, 0.45, 0.31], [0, 0.22, 0.345], [0, -0.08, 0.31]], 0.035, 0.055), toon(0x41a7e0)));
+    rig.add(new THREE.Mesh(merge([-1, 1].map((s) => lock([[s * 0.12, 0.47, 0.25], [s * 0.2, 0.24, 0.3], [s * 0.07, -0.06, 0.29]], 0.05, 0.02))), toon(0x2c4070)));
+  } else if (p.id === 'seamus' || p.id === 'timothee') { // crew neck, Timothée with a fine chain
+    const neck = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.045, 8, 22), toon(p.id === 'seamus' ? 0x25562f : 0x34323f));
+    neck.rotation.x = Math.PI / 2 - 0.25;
+    neck.position.set(0, 0.5, 0.03);
+    rig.add(neck);
+    if (p.id === 'timothee') {
+      const chain = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.009, 6, 24), toon(0xdfe4ea));
+      chain.rotation.x = Math.PI / 2 - 0.8;
+      chain.position.set(0, 0.42, 0.14);
+      rig.add(chain);
+    }
+  } else if (p.id === 'tony' || p.id === 'austin') { // open collar and a button placket
     rig.add(new THREE.Mesh(merge([-1, 1].map((s) => lock([[s * 0.05, 0.3, 0.29], [s * 0.19, 0.46, 0.21], [s * 0.2, 0.52, 0.04]], 0.06, 0.04))), toon(0xf4f1e8)));
     rig.add(new THREE.Mesh(merge([0.2, 0.04, -0.12].map((y) => ball(0.024, [0, y, 0.28]))), toon(0xf4f1e8)));
   } else if (p.id === 'rae') { // tank-top straps
@@ -271,12 +327,12 @@ function buildHead(p) {
   skull.add(new THREE.Mesh(merge(hair.base), toon(p.hair)), new THREE.Mesh(merge(hair.shine), toon(p.shine)));
 
   const earrings = [];
-  if (p.id === 'gretchen') {
+  if (p.id === 'gretchen' || p.glasses) {
     const rims = [-1, 1].map((s) => new THREE.TorusGeometry(0.122, 0.017, 8, 26).rotateY(s * 0.24).translate(s * 0.152, 0.035, 0.45));
     const bridge = lock([[-0.04, 0.05, 0.49], [0, 0.065, 0.5], [0.04, 0.05, 0.49]], 0.016, 0.016);
     const temples = [-1, 1].map((s) => lock([[s * 0.27, 0.06, 0.41], [s * 0.37, 0.05, 0.28], [s * 0.43, 0.02, 0.06]], 0.016, 0.014));
     skull.add(new THREE.Mesh(merge([...rims, bridge, ...temples]), toon(0x2c2230)));
-    for (const s of [-1, 1]) {
+    for (const s of p.id === 'gretchen' ? [-1, 1] : []) {
       const g = new THREE.Group();
       g.position.set(s * 0.47, -0.11, 0.1);
       g.add(
