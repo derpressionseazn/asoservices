@@ -5,20 +5,34 @@ import { LINES, LORE, Script } from '../src/ai/dialogue.js';
 import { PROFILES } from '../src/ai/profiles.js';
 import { seeded } from './game.test.js';
 
-const casts = (id) => FRIENDS.map((_, i) => LEVELS[id].cast(() => (i + 0.5) / FRIENDS.length));
+const PLAYERS = [null, ...PROFILES.map((p) => p.id)];
+const casts = (id) => PLAYERS.flatMap((me) => Array.from({ length: 12 }, (_, i) => LEVELS[id].cast(seeded(i * 97 + 5), me)));
 
-test('the kitchen seats the four friends', () => {
+test('the apartment seats the four friends', () => {
   assert.deepEqual(LEVELS.kitchen.cast().map((p) => p.id), ['rae', 'ashley', 'gretchen', 'tara']);
 });
 
-test('the pub seats Tony and three friends, one per chair', () => {
-  const satOut = new Set();
-  for (const cast of casts('pub')) {
+test('playing as a friend puts a guest in that chair', () => {
+  for (const [i, friend] of FRIENDS.entries()) {
+    const cast = LEVELS.kitchen.cast(seeded(i + 1), friend.id);
+    assert.ok(!cast.some((p) => p.id === friend.id));
     assert.deepEqual(cast.map((p) => p.seat), [1, 2, 3, 4]);
-    assert.equal(cast.filter((p) => p.id === 'tony').length, 1);
-    satOut.add(FRIENDS.find((f) => !cast.some((p) => p.id === f.id)).id);
+    assert.equal(cast.filter((p) => FRIENDS.some((f) => f.id === p.id)).length, 3);
   }
-  assert.equal(satOut.size, 4);
+});
+
+test('outside the apartment anyone but you can turn up', () => {
+  for (const me of PLAYERS) {
+    const seen = new Set();
+    for (let i = 0; i < 200; i++) {
+      const cast = LEVELS.pub.cast(seeded(i * 31 + 7), me);
+      assert.deepEqual(cast.map((p) => p.seat), [1, 2, 3, 4]);
+      assert.equal(new Set(cast.map((p) => p.id)).size, 4);
+      cast.forEach((p) => seen.add(p.id));
+    }
+    assert.ok(!seen.has(me));
+    assert.equal(seen.size, me ? PROFILES.length - 1 : PROFILES.length);
+  }
 });
 
 test('everyone present still has lines, and nobody mentions who is away', () => {

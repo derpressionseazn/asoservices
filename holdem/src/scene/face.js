@@ -22,13 +22,19 @@ export function drawFace(c, p, mood, { blink = false, talk = false, drunk = 0 } 
   // Some people's resting face is a grin.
   if (p.sunny && (mood === 'neutral' || mood === 'wink')) m.mouth = 'grin';
   if (p.sunny && mood === 'sad') m.mouth = 'soft';
-  if (p.male) {
-    c.fillStyle = 'rgba(40,28,24,0.2)'; // a shadow of stubble
-    c.beginPath(); c.ellipse(128, 205, 54, 36, 0, 0, 7); c.fill();
-  }
   const ink = '#2a1a1c';
   c.clearRect(0, 0, 256, 256);
   c.lineCap = c.lineJoin = 'round';
+
+  if (p.beard === 'stubble' || p.id === 'tony') {
+    c.fillStyle = 'rgba(70,45,35,0.2)';
+    c.beginPath(); c.ellipse(128, 205, 54, 36, 0, 0, 7); c.fill();
+  } else if (p.beard === 'goatee') {
+    c.strokeStyle = '#191214'; c.lineWidth = 7;
+    c.beginPath(); c.moveTo(94, 190); c.quadraticCurveTo(128, 168, 162, 190); c.stroke(); // moustache
+    c.lineWidth = 3; c.beginPath(); c.moveTo(94, 190); c.lineTo(100, 218); c.moveTo(162, 190); c.lineTo(156, 218); c.stroke();
+    c.fillStyle = '#191214'; c.beginPath(); c.ellipse(128, 226, 30, 15, 0, 0, 7); c.fill();
+  }
 
   // Soft cheeks and nose shading.
   for (const x of [58, 198]) {

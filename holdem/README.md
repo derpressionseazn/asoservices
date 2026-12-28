@@ -68,11 +68,19 @@ tests/
 - Everything the characters say: `src/ai/dialogue.js` (keep lines under 72 characters so they fit a phone)
 - Table and floor: `src/scene/table.js`
 
-## Two tables
+## Characters and tables
 
-- **Kitchen Table:** Rae, Ashley, Gretchen and Tara. Win it and you're invited to move on.
-- **Mrs. Murphy's:** an Irish pub, dealt on a pool table. Tony takes one friend's chair, a different one
-  from game to game. Either table can also be picked on the start screen.
+Pick who you play (or stay "Me"), then pick a table. Your pick never sits across from you.
+
+- **Kitchen Table** (the apartment): Rae, Ashley, Gretchen and Tara. Play as one of them and a random
+  guest takes that chair. Win it and you're invited to move on.
+- **Mrs. Murphy's:** an Irish pub, dealt on a pool table, against four drawn at random from everyone.
+  Any new location outside the apartment should do the same.
+
+The roster is Rae, Ashley, Gretchen, Tara, Tony, Seamus, Austin, Brandon and Timothée. Brandon and
+Timothée are cartoon parodies of public figures, with invented, non-political lines; the game says they
+are not affiliated or endorsed. To rename or remove one, edit `src/ai/profiles.js` (and its lines in
+`dialogue.js` and the note in `index.html`).
 
 Levels and seating are in `src/levels.js`, the pub and pool table in `src/scene/pub.js`. Lines that
 mention someone or something that isn't in the room are skipped.

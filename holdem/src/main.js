@@ -14,7 +14,10 @@ import * as audio from './audio.js';
 
 const $ = (id) => document.getElementById(id);
 const HUMAN = 0;
-const MOODS = { rae: 'sly', ashley: 'nervous', gretchen: 'happy', tara: 'wink' };
+const MOODS = {
+  rae: 'sly', ashley: 'nervous', gretchen: 'happy', tara: 'wink',
+  tony: 'happy', seamus: 'happy', austin: 'wink', brandon: 'sly', timothee: 'nervous',
+};
 
 const scene = new TableScene($('scene'), PROFILES);
 const ui = new UI(scene, {
@@ -24,6 +27,7 @@ const ui = new UI(scene, {
 let game;
 let level = LEVELS.kitchen;
 let cast = []; // the four opponents, in seat order
+let me = null; // the character you're playing, or null for plain "You"
 const script = new Script();
 let styles = [];
 let betMood = []; // per seat: 'raise' or 'bluff' wording for the bet being made
@@ -42,9 +46,9 @@ const humanFolded = () => game.players[HUMAN].folded;
 const pause = (ms) => scene.tweens.wait(humanFolded() ? ms * 0.55 : ms);
 
 function newGame() {
-  cast = level.cast();
+  cast = level.cast(Math.random, me?.profile.id);
   scene.setLevel(level.id, cast);
-  ui.setCast(cast);
+  ui.setCast(cast, me);
   script.away = awayWords(level, cast);
   $('app').dataset.level = level.id;
   game = new Game({
@@ -594,14 +598,35 @@ document.addEventListener('pointerdown', () => audio.unlock());
 
 new ResizeObserver(() => scene.resize()).observe($('stage'));
 
-$('roster').replaceChildren(...PROFILES.map((p) => {
-  const li = document.createElement('li');
-  li.style.setProperty('--seat', p.css);
-  const name = document.createElement('b');
-  name.textContent = `${p.emote} ${p.name}${p.id === 'tony' ? ' (at Mrs. Murphy’s)' : ''}. `;
-  li.append(name, p.blurb);
-  return li;
+// ---------- who you play ----------
+
+const portraits = new Map(PROFILES.map((p) => [p.id, scene.portrait(p)]));
+
+function choose(p) {
+  me = p && { profile: p, portrait: portraits.get(p.id) };
+  for (const b of $('roster').children) b.setAttribute('aria-pressed', String(b.dataset.id === (p?.id ?? '')));
+  $('about').textContent = p ? `${p.name}: ${p.blurb}` : 'Just you, as yourself.';
+}
+
+$('roster').replaceChildren(...[null, ...PROFILES].map((p) => {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.dataset.id = p?.id ?? '';
+  b.style.setProperty('--seat', p?.css ?? '#22a86b');
+  const face = document.createElement(p ? 'img' : 'i');
+  if (p) {
+    face.src = portraits.get(p.id);
+    face.alt = '';
+  } else face.textContent = '🙂';
+  b.append(face, p?.name ?? 'Me');
+  b.addEventListener('click', () => {
+    choose(p);
+    // Show your pick on the table behind the menu, without your double sitting there.
+    newGame();
+  });
+  return b;
 }));
+choose(null);
 
 function startLevel(id) {
   audio.unlock();

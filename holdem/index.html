@@ -58,12 +58,14 @@
     <div id="overlay">
       <div class="card-box">
         <h1 id="overlay-title">Kitchen Table<br>Hold'em</h1>
-        <p id="overlay-text">Pick a table. Outlast everyone at it, and watch for their tells.</p>
-        <ul id="roster"></ul>
+        <p id="overlay-text">Pick who you are, then pick a table.</p>
+        <div id="roster" role="group" aria-label="Choose your character"></div>
+        <p id="about" aria-live="polite"></p>
         <button id="start-btn" type="button" class="btn yellow" disabled>Loading…</button>
         <button id="pub-btn" type="button" class="btn green" disabled>Mrs. Murphy’s ☘</button>
         <!-- STUB: multi-table tournament mode is not built. The single-table game is already last player standing. -->
         <button id="tournament-btn" type="button" class="btn grey" disabled>Multi-table tournament (coming soon)</button>
+        <small id="parody">Brandon and Timothée are cartoon parodies. Not affiliated with or endorsed by anyone.</small>
       </div>
     </div>
   </main>
