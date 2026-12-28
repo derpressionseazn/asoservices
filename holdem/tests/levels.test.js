@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { LEVELS, FRIENDS, awayWords } from '../src/levels.js';
-import { LINES, LORE, Script } from '../src/ai/dialogue.js';
+import { LINES, LORE, KIN, BANTER, Script } from '../src/ai/dialogue.js';
 import { PROFILES } from '../src/ai/profiles.js';
 import { seeded } from './game.test.js';
 
@@ -57,4 +57,32 @@ test('Tony is a person at the table like any other', () => {
   const tony = PROFILES.find((p) => p.id === 'tony');
   assert.ok(tony.styles && tony.base && LINES.tony.pub.length);
   for (const lines of Object.values(LINES.tony)) for (const l of lines) assert.ok(l.length <= 72, l);
+});
+
+test('picked opponents sit down, and empty chairs are filled', () => {
+  for (const id of ['kitchen', 'pub']) {
+    for (let n = 1; n <= 4; n++) {
+      const chosen = ['matt', 'sian', 'tara', 'brandon'].slice(0, n);
+      const cast = LEVELS[id].cast(seeded(n), 'rae', chosen);
+      assert.deepEqual(cast.slice(0, n).map((p) => p.id), chosen);
+      assert.deepEqual(cast.map((p) => p.seat), [1, 2, 3, 4]);
+      assert.equal(new Set(cast.map((p) => p.id)).size, 4);
+      assert.ok(!cast.some((p) => p.id === 'rae'));
+    }
+  }
+  const home = LEVELS.kitchen.cast(seeded(3), null, ['matt']).map((p) => p.id);
+  assert.equal(home.filter((id) => FRIENDS.some((f) => f.id === id)).length, 3);
+  assert.ok(!LEVELS.pub.cast(seeded(1), 'matt', ['matt', 'matt']).some((p) => p.id === 'matt'));
+});
+
+test('the couple and the sisters have words for each other', () => {
+  assert.deepEqual(Object.keys(KIN).sort(), ['matt>sian', 'sian>matt', 'sian>tara', 'tara>sian']);
+  const script = new Script(seeded(4));
+  for (const pair of [['matt', 'sian'], ['sian', 'tara']]) {
+    for (let i = 0; i < 4; i++) {
+      const scene = script.banter(pair, true);
+      assert.ok(scene.every(([who]) => pair.includes(who)));
+    }
+  }
+  assert.ok(BANTER.length > 9);
 });

@@ -171,9 +171,13 @@ export class Script {
   }
 
   /** A short exchange between characters who are all still playing, or null. */
-  banter(presentIds) {
-    const ok = BANTER.filter((scene) => scene.every(([id, text]) => presentIds.includes(id) && this.fits(text)));
-    return ok.length ? this.draw(`banter/${[...presentIds].sort().join()}/${this.away.join()}`, ok) : null;
+  /** With `family`, sticks to the couple and the sisters when it can. */
+  banter(presentIds, family = false) {
+    let ok = BANTER.filter((scene) => scene.every(([id, text]) => presentIds.includes(id) && this.fits(text)));
+    const kin = ok.filter((scene) => scene.some(([a]) => scene.some(([b]) => KIN[`${a}>${b}`])));
+    if (family && kin.length) ok = kin;
+    else family = false;
+    return ok.length ? this.draw(`banter/${family}/${[...presentIds].sort().join()}/${this.away.join()}`, ok) : null;
   }
 }
 
@@ -434,4 +438,101 @@ BANTER.push(
   [['seamus', 'Did I ever tell you about the goat?'], ['austin', 'Four times. I have a tally.'], ['seamus', 'Then you\'ll love the fifth.']],
   [['brandon', 'I propose we all fold.'], ['seamus', 'I propose you buy a round.']],
   [['austin', 'Timothée, your odds are terrible.'], ['timothee', 'Then the story is better.']],
+);
+
+LINES.matt = {
+  deal: ['My deal. Nobody tell me how to shuffle.', 'Dealing. Carefully, as requested.'],
+  fold: ['Fold. The sensible choice.', 'I\'m out. I promised to behave.'],
+  check: ['Check. Keeping it calm.', 'Check. No drama.'],
+  call: ['Call. I\'ll regret this at home.', 'Fine, I\'ll call.'],
+  raise: ['Raise. Don\'t give me that look.', 'Raising. I checked the budget.'],
+  bluff: ['I definitely have it. Ask my glasses.', 'Trust the beard.'],
+  allin: ['All in. We can discuss it in the car.', 'Everything. The couch awaits.'],
+  win: ['That one goes in the holiday fund.', 'See? Sensible pays.'],
+  steal: ['No takers? Lovely.', 'I\'ll never show it.'],
+  lose: ['I\'m going to hear about that.', 'Well. That was expensive.'],
+  reactRaise: ['{who} is going big.', '{amt}? Did anyone clear that?'],
+  reactFold: ['Sensible, {who}.', '{who} is out. Wise.'],
+  board: ['Hm. Interesting.', 'That changes things.'],
+  scary: ['Oh, that\'s trouble.'],
+  hurry: ['No rush. We have a sitter.', 'Still thinking? Same.'],
+  poke: ['Yes, the beard is real.', 'Careful with the glasses.'],
+  out: ['I\'m out. I\'ll go warm up the car.', 'That\'s me done.'],
+  humanOut: ['Good game. Sit, have a snack.', 'Unlucky. Truly.'],
+  blinds: ['Blinds up. There goes the budget.'],
+  humanRaise: ['{amt}? Are you sure about that?', 'Big swing.'],
+  humanFold: ['Sensible. I respect it.', 'Good fold.'],
+  humanWin: ['Nicely played.', 'Well, that\'s annoying.'],
+  drink: ['One. I\'m driving.', 'Cheers.'],
+  tipsy: ['I love my wife. Is that obvious?', 'The cards are all blurry and nice.'],
+  nigel: ['Hey, Nigel. You get me.'],
+  loreReact: ['I\'m not asking follow-ups.'],
+  starReact: ['I\'m whatever keeps the peace.'],
+  pub: ['Good pub. We should get out more.'],
+};
+
+LINES.sian = {
+  deal: ['My deal. Watch and learn.', 'Dealing. No complaints allowed.'],
+  fold: ['Fold. Obviously on purpose.', 'Not this one.'],
+  check: ['Check. Your move.', 'Check, for now.'],
+  call: ['Call. I don\'t believe a word.', 'I\'ll see that.'],
+  raise: ['Raise. Keep up.', 'Up it goes.'],
+  bluff: ['Would I fib? Don\'t answer that.', 'This one\'s very real. Very.'],
+  allin: ['All in. No pep talks.', 'Everything. Hold my ring.'],
+  win: ['Mine. As predicted.', 'I\'ll be bringing this up for weeks.'],
+  steal: ['Nobody? Adorable.', 'You\'ll never find out.'],
+  lose: ['I let that happen. Strategically.', 'Rude.'],
+  reactRaise: ['{who} thinks that\'ll work?', '{amt}? Big talk.'],
+  reactFold: ['{who} bailed. Noted.', 'Run along, {who}.'],
+  board: ['Oh, I like that card.', 'Now we\'re talking.'],
+  scary: ['Somebody\'s about to be smug.'],
+  hurry: ['Today, please.', 'I\'ve planned a whole holiday while waiting.'],
+  poke: ['The ring is not for betting.', 'I remember everything, by the way.'],
+  out: ['Out? Fine. I\'m judging from here.', 'I\'ll be keeping score.'],
+  humanOut: ['Aw. Come sit by me.', 'Hard luck. I mean it, mostly.'],
+  blinds: ['Blinds up. Good.'],
+  humanRaise: ['{amt}! Look who woke up.', 'Ooh, confident.'],
+  humanFold: ['Playing it safe?', 'Giving up so soon?'],
+  humanWin: ['Fine, that was good.', 'Don\'t get used to it.'],
+  drink: ['To being right.', 'Cheers. I\'m still keeping score.'],
+  tipsy: ['I\'m not competitive! I\'m WINNING.', 'I love you all. In ranked order.'],
+  nigel: ['Nigel, tell them I\'m right.'],
+  loreReact: ['Gretchen, I have notes.', 'Lovely. Moving on.'],
+  starReact: ['Already know mine. I won\'t say.'],
+  pub: ['This pub owes me a darts rematch.'],
+};
+
+// ---------- the family ----------
+
+// What a spouse or sister says when the other one bets big or folds.
+// `speaker>about`. These are said to them, so they also work when they're you.
+export const KIN = {
+  'matt>sian': {
+    raise: ['Honey. That was the holiday money.', 'My wife, everyone. No fear.', 'We talked about this, love.'],
+    fold: ['It\'s okay, love. I\'ll win it back for us.', 'Wow. You folded. Are you feeling okay?'],
+  },
+  'sian>matt': {
+    raise: ['Matthew. Put. It. Down.', 'Oh, NOW you\'re brave? You wouldn\'t pick a paint color.', 'That\'s our money, you bearded menace.'],
+    fold: ['Folding again? I married a folding chair.', 'Good boy. Very sensible.', 'You always fold. Ask our laundry.'],
+  },
+  'tara>sian': {
+    raise: ['Mum said you have to share.', 'You did this with my sweater too. Just TOOK it.', 'Classic middle child behavior.', 'Oh, raising? Like you raised my blood pressure?'],
+    fold: ['Quitter. I ran a whole marathon.', 'Fold like you folded on doing the dishes.', 'Mum would be so disappointed.'],
+  },
+  'sian>tara': {
+    raise: ['Take the medal off before you lose it in the pot.', 'You ran ONE marathon. Calm down.', 'I\'m telling Mum.', 'You copied my hair AND my betting?'],
+    fold: ['Twenty-six miles, and you can\'t finish one hand?', 'Giving up? Where was this at mile two?', 'You always were the dramatic one.'],
+  },
+};
+
+BANTER.push(
+  [['matt', 'Love, do you have good cards?'], ['sian', 'Would I tell you?'], ['matt', 'You told me in our vows you would.']],
+  [['sian', 'Did you feed the dog before we left?'], ['matt', 'Define "fed."'], ['sian', 'Matthew.']],
+  [['matt', 'You look great tonight.'], ['sian', 'I\'m still raising you.'], ['matt', 'Worth a try.']],
+  [['sian', 'We\'re leaving at ten.'], ['matt', 'You said that at eight.'], ['sian', 'And I\'ll say it at midnight.']],
+  [['sian', 'Tara, that\'s my top.'], ['tara', 'You left it at Mum\'s. In 2019.'], ['sian', 'So you ADMIT it.']],
+  [['tara', 'Did I mention I ran a marathon?'], ['sian', 'You\'re WEARING the medal.'], ['tara', 'So you noticed.']],
+  [['sian', 'Mum likes me better.'], ['tara', 'The stars disagree.'], ['sian', 'The stars weren\'t at Christmas.']],
+  [['tara', 'You never call me.'], ['sian', 'You answer in horoscopes!'], ['tara', 'Very Scorpio of you.']],
+  [['matt', 'Can you two not do this tonight?'], ['sian', 'Stay out of it.'], ['tara', 'Yeah, Matt. Stay out of it.']],
 );

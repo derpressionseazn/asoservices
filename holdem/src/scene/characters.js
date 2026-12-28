@@ -25,6 +25,21 @@ function curls(count, radius, size, lowest) {
 }
 
 const HAIR = {
+  /** Short, neat and dark brown, with a full beard. */
+  matt: () => ({
+    base: [
+      hairCap(0.492, 1.3, -0.62),
+      lock([[-0.3, 0.33, 0.24], [-0.05, 0.47, 0.27], [0.22, 0.43, 0.27], [0.36, 0.28, 0.24]], 0.1, 0.05),
+      // Beard: sideburns down the jaw to a rounded chin, leaving the mouth clear.
+      ...mirror((s) => [lock([[s * 0.43, 0.08, 0.1], [s * 0.4, -0.2, 0.2], [s * 0.27, -0.4, 0.28], [0, -0.47, 0.31]], 0.05, 0.11)]),
+      ball(0.13, [0, -0.43, 0.26], [1.5, 0.85, 0.9]),
+    ],
+    shine: [lock([[-0.18, 0.46, 0.27], [0.06, 0.53, 0.25], [0.26, 0.45, 0.26]], 0.04, 0.015)],
+  }),
+
+  /** Long, dark and straight, like her sister's. */
+  sian: () => HAIR.tara(),
+
   /** Short, tight auburn curls. */
   seamus: () => ({
     base: [hairCap(0.485, 1.3, -0.6), ...curls(90, 0.47, 0.085, -0.15)],
@@ -258,7 +273,7 @@ function buildBody(p, rig) {
   rig.add(torso, neck);
 
   // Skin above the neckline, so clothes read as clothes.
-  const cut = { rae: 0.52, tara: 0.42, ashley: 0.3, gretchen: 0.3, tony: 0.34, seamus: 0.3, austin: 0.34, brandon: 0.36, timothee: 0.26 }[p.id];
+  const cut = { rae: 0.52, tara: 0.42, ashley: 0.3, gretchen: 0.3, tony: 0.34, seamus: 0.3, austin: 0.34, brandon: 0.36, timothee: 0.26, matt: 0.34, sian: 0.36 }[p.id];
   const chest = new THREE.Mesh(ball(0.26, [0, 0.42, 0.085], [cut * 2, 0.8, 0.8]), skin);
   rig.add(chest);
 
@@ -277,7 +292,7 @@ function buildBody(p, rig) {
       chain.position.set(0, 0.42, 0.14);
       rig.add(chain);
     }
-  } else if (p.id === 'tony' || p.id === 'austin') { // open collar and a button placket
+  } else if (p.id === 'tony' || p.id === 'austin' || p.id === 'matt') { // open collar and a button placket
     rig.add(new THREE.Mesh(merge([-1, 1].map((s) => lock([[s * 0.05, 0.3, 0.29], [s * 0.19, 0.46, 0.21], [s * 0.2, 0.52, 0.04]], 0.06, 0.04))), toon(0xf4f1e8)));
     rig.add(new THREE.Mesh(merge([0.2, 0.04, -0.12].map((y) => ball(0.024, [0, y, 0.28]))), toon(0xf4f1e8)));
   } else if (p.id === 'rae') { // tank-top straps
@@ -290,6 +305,13 @@ function buildBody(p, rig) {
     collar.rotation.x = Math.PI / 2 - 0.25;
     collar.position.set(0, 0.5, 0.03);
     rig.add(collar);
+  } else if (p.id === 'tara') { // a marathon finisher's medal on a striped ribbon
+    const strap = (s, x, color, width) => lock([[s * (0.19 + x), 0.49, 0.14], [s * (0.13 + x), 0.32, 0.31], [s * x * 0.5, 0.12, 0.345]], width, width);
+    rig.add(new THREE.Mesh(merge([-1, 1].map((s) => strap(s, 0, 0, 0.038))), toon(0x2f80ed)));
+    rig.add(new THREE.Mesh(merge([-1, 1].map((s) => strap(s, 0.045, 0, 0.018))), toon(0xf4f1e8)));
+    rig.add(new THREE.Mesh(ball(0.13, [0, 0.03, 0.35], [1, 1, 0.28]), toon(GOLD)));
+    rig.add(new THREE.Mesh(ball(0.085, [0, 0.03, 0.375], [1, 1, 0.22]), toon(0xffd966)));
+    rig.add(new THREE.Mesh(lock([[-0.045, 0.02, 0.4], [-0.012, -0.012, 0.405], [0.05, 0.065, 0.4]], 0.012, 0.012), toon(0x9a6a12)));
   } else { // pendant
     const chain = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.011, 6, 24), toon(GOLD));
     chain.rotation.x = Math.PI / 2 - 0.75;
