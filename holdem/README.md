@@ -71,13 +71,16 @@ tests/
 ## Characters and tables
 
 Pick who you play (or stay "Me"), then pick a table. Your pick never sits across from you.
+You can also choose up to four opponents, at either table. Empty chairs are filled by the rules below.
 
 - **Kitchen Table** (the apartment): Rae, Ashley, Gretchen and Tara. Play as one of them and a random
   guest takes that chair. Win it and you're invited to move on.
 - **Mrs. Murphy's:** an Irish pub, dealt on a pool table, against four drawn at random from everyone.
   Any new location outside the apartment should do the same.
 
-The roster is Rae, Ashley, Gretchen, Tara, Tony, Seamus, Austin, Brandon and Timothée. Brandon and
+The roster is Rae, Ashley, Gretchen, Tara, Tony, Seamus, Austin, Brandon, Timothée, Matt and Sian. Matt and Sian are married, and Tara (who wears a marathon
+medal) and Sian are sisters. Their lines for each other are `KIN` and the family exchanges in
+`src/ai/dialogue.js`. Brandon and
 Timothée are cartoon parodies of public figures, with invented, non-political lines; the game says they
 are not affiliated or endorsed. To rename or remove one, edit `src/ai/profiles.js` (and its lines in
 `dialogue.js` and the note in `index.html`).

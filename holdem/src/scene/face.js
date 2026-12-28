@@ -29,6 +29,10 @@ export function drawFace(c, p, mood, { blink = false, talk = false, drunk = 0 } 
   if (p.beard === 'stubble' || p.id === 'tony') {
     c.fillStyle = 'rgba(70,45,35,0.2)';
     c.beginPath(); c.ellipse(128, 205, 54, 36, 0, 0, 7); c.fill();
+  } else if (p.beard === 'full') {
+    c.strokeStyle = css(p.hair); c.lineWidth = 9;
+    c.beginPath(); c.moveTo(96, 189); c.quadraticCurveTo(128, 170, 160, 189); c.stroke(); // moustache
+    c.fillStyle = css(p.hair); c.beginPath(); c.ellipse(128, 229, 40, 15, 0, 0, 7); c.fill();
   } else if (p.beard === 'goatee') {
     c.strokeStyle = '#191214'; c.lineWidth = 7;
     c.beginPath(); c.moveTo(94, 190); c.quadraticCurveTo(128, 168, 162, 190); c.stroke(); // moustache

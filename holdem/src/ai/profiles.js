@@ -81,4 +81,20 @@ export const PROFILES = [
     base: { open: 0.26, raise: 0.5, value: 0.66, bluff: 0.2, sticky: 0.04, aggression: 0.55, sizes: [2, 3, 3] },
     styles: { maniac: 2, balanced: 2, passive: 2, bully: 2 },
   },
+  {
+    id: 'matt', name: 'Matt', seat: 1, male: true, glasses: true, beard: 'full',
+    color: 0x4a6478, css: '#5b86a6', hair: 0x35211a, shine: 0x54372a, skin: 0xedbd9a, eyes: '#5b4632', lips: '#a8605a',
+    blurb: 'Married to Sian. Plays it sensible, and gets told about it.',
+    emote: '🧔', tell: { bubble: '☕', move: 'tap' },
+    base: { open: 0.35, raise: 0.55, value: 0.7, bluff: 0.08, sticky: 0, aggression: 0.55, sizes: [4, 4, 1] },
+    styles: { balanced: 4, rock: 3, passive: 2, bully: 1 },
+  },
+  {
+    id: 'sian', name: 'Sian', seat: 2,
+    color: 0xa0456b, css: '#e0629a', hair: 0x231712, shine: 0x443026, skin: 0xe6b08a, eyes: '#5a3d24', lips: '#b0455c',
+    blurb: 'Married to Matt, sister to Tara. Keeps score on both.',
+    emote: '😌', tell: { bubble: '💍', move: 'tap' },
+    base: { open: 0.3, raise: 0.48, value: 0.65, bluff: 0.18, sticky: 0.03, aggression: 0.65, sizes: [3, 4, 2] },
+    styles: { bully: 3, balanced: 3, maniac: 2, station: 1 },
+  },
 ];

@@ -10,24 +10,42 @@ function draw(pool, count, rng) {
   return Array.from({ length: count }, () => left.splice(Math.floor(rng() * left.length), 1)[0]);
 }
 
+const byId = (id) => PROFILES.find((p) => p.id === id);
+const seatAll = (list) => list.map((p, i) => ({ ...p, seat: i + 1 }));
+
+/** The player's choice of opponents: real people, not the player, four at most. */
+const picked = (ids, me) => [...new Set(ids)].filter((id) => id !== me && byId(id)).slice(0, 4).map(byId);
+
 export const LEVELS = {
   kitchen: {
     id: 'kitchen',
     name: 'Kitchen Table',
-    /** The apartment is for the four friends. Play as one and a guest takes that chair. */
-    cast(rng = Math.random, me = null) {
-      const [guest] = draw(PROFILES.filter((p) => !FRIENDS.includes(p) && p.id !== me), 1, rng);
-      return FRIENDS.map((p) => (p.id === me ? { ...guest, seat: p.seat } : p));
+    /**
+     * Anyone you picked sits down. Empty chairs go to the four friends first,
+     * as this is their apartment, then to a guest.
+     */
+    cast(rng = Math.random, me = null, chosen = []) {
+      const mine = picked(chosen, me);
+      const free = (p) => p.id !== me && !mine.includes(p);
+      if (!mine.length) {
+        const [guest] = draw(PROFILES.filter((p) => !FRIENDS.includes(p) && p.id !== me), 1, rng);
+        return FRIENDS.map((p) => (p.id === me ? { ...guest, seat: p.seat } : p));
+      }
+      const friends = draw(FRIENDS.filter(free), Math.min(4 - mine.length, FRIENDS.filter(free).length), rng);
+      const guests = draw(PROFILES.filter((p) => free(p) && !FRIENDS.includes(p)), 4 - mine.length - friends.length, rng);
+      return seatAll([...mine, ...friends, ...guests]);
     },
     // Words that would make no sense here.
     offstage: [],
   },
-  // Everywhere outside the apartment draws its opponents at random.
+  // Everywhere outside the apartment fills empty chairs at random.
   pub: {
     id: 'pub',
     name: 'Mrs. Murphy’s',
-    cast(rng = Math.random, me = null) {
-      return draw(PROFILES.filter((p) => p.id !== me), 4, rng).map((p, i) => ({ ...p, seat: i + 1 }));
+    cast(rng = Math.random, me = null, chosen = []) {
+      const mine = picked(chosen, me);
+      const rest = PROFILES.filter((p) => p.id !== me && !mine.includes(p));
+      return seatAll([...mine, ...draw(rest, 4 - mine.length, rng)]);
     },
     offstage: ['Nigel', 'toaster', 'fridge', 'knife block', 'kettle'],
   },

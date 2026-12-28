@@ -59,8 +59,13 @@
       <div class="card-box">
         <h1 id="overlay-title">Kitchen Table<br>Hold'em</h1>
         <p id="overlay-text">Pick who you are, then pick a table.</p>
-        <div id="roster" role="group" aria-label="Choose your character"></div>
+        <div id="roster" class="faces" role="group" aria-label="Choose your character"></div>
         <p id="about" aria-live="polite"></p>
+        <details id="rival-box">
+          <summary>Pick your opponents <span id="rival-count"></span></summary>
+          <p id="rival-note" aria-live="polite"></p>
+          <div id="rivals" class="faces" role="group" aria-label="Choose your opponents"></div>
+        </details>
         <button id="start-btn" type="button" class="btn yellow" disabled>Loading…</button>
         <button id="pub-btn" type="button" class="btn green" disabled>Mrs. Murphy’s ☘</button>
         <!-- STUB: multi-table tournament mode is not built. The single-table game is already last player standing. -->

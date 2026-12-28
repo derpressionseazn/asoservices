@@ -6,7 +6,7 @@ import { PROFILES } from './ai/profiles.js';
 import { LEVELS, awayWords } from './levels.js';
 import { chooseStyle, pickTell } from './ai/style.js';
 import { decide } from './ai/decide.js';
-import { Script, betLine, isScary, LORE, STAR_SIGN, starTier } from './ai/dialogue.js';
+import { Script, betLine, isScary, LORE, KIN, STAR_SIGN, starTier } from './ai/dialogue.js';
 import { addDrink, drunkness, drunkLabel, slur, hazyHint } from './ai/drinks.js';
 import { TableScene } from './scene/scene.js';
 import { UI } from './ui.js';
@@ -16,7 +16,7 @@ const $ = (id) => document.getElementById(id);
 const HUMAN = 0;
 const MOODS = {
   rae: 'sly', ashley: 'nervous', gretchen: 'happy', tara: 'wink',
-  tony: 'happy', seamus: 'happy', austin: 'wink', brandon: 'sly', timothee: 'nervous',
+  tony: 'happy', seamus: 'happy', austin: 'wink', brandon: 'sly', timothee: 'nervous', matt: 'happy', sian: 'sly',
 };
 
 const scene = new TableScene($('scene'), PROFILES);
@@ -28,6 +28,7 @@ let game;
 let level = LEVELS.kitchen;
 let cast = []; // the four opponents, in seat order
 let me = null; // the character you're playing, or null for plain "You"
+let rivals = []; // ids of opponents you asked for; empty chairs are filled for you
 const script = new Script();
 let styles = [];
 let betMood = []; // per seat: 'raise' or 'bluff' wording for the bet being made
@@ -46,7 +47,7 @@ const humanFolded = () => game.players[HUMAN].folded;
 const pause = (ms) => scene.tweens.wait(humanFolded() ? ms * 0.55 : ms);
 
 function newGame() {
-  cast = level.cast(Math.random, me?.profile.id);
+  cast = level.cast(Math.random, me?.profile.id, rivals);
   scene.setLevel(level.id, cast);
   ui.setCast(cast, me);
   script.away = awayWords(level, cast);
@@ -129,7 +130,7 @@ function speakLater(seat, situation, vars, delay = 900) {
 async function playBanter() {
   const token = run;
   const hand = game.handNo;
-  const exchange = script.banter(present().map((p) => p.id));
+  const exchange = script.banter(present().map((p) => p.id), familyHere() && chance(0.7));
   for (const [id, text] of exchange ?? []) {
     if (token !== run || hand !== game.handNo) return;
     sayText(seatOf(id), text);
@@ -195,6 +196,7 @@ function idleChatter(e) {
   if (tipsy.length && chance(0.35)) speak(tipsy[Math.floor(Math.random() * tipsy.length)].seat, 'tipsy');
   else if (level.id === 'kitchen' && chance(0.1) && someone(-1)) speak(someone(-1).seat, 'nigel');
   else if (level.id === 'pub' && chance(0.25) && someone(-1)) speak(someone(-1).seat, 'pub');
+  else if (familyHere() && chance(0.35)) playBanter();
   else if (e.dealer !== HUMAN && chance(0.65)) speak(e.dealer, 'deal');
   else if (e.handNo > 1 && chance(0.6)) playBanter();
 }
@@ -219,10 +221,28 @@ function emote(seat, action, label, allIn) {
   return null;
 }
 
+/** Is there a couple or a pair of sisters at the table? */
+const familyHere = () => present().some((a) => present().some((b) => KIN[`${a.id}>${b.id}`]));
+
+/** A spouse or sister gets the first word. Returns false if there's none to say it. */
+function kinHeckle(e, big, delay) {
+  const target = e.seat === HUMAN ? me?.profile.id : profileAt(e.seat).id;
+  const relative = present().find((p) => p.seat !== e.seat && KIN[`${p.id}>${target}`]);
+  if (!relative || !chance(big ? 0.65 : 0.4)) return false;
+  const lines = KIN[`${relative.id}>${target}`][big ? 'raise' : 'fold'];
+  const token = run;
+  const hand = game.handNo;
+  scene.tweens.wait(delay).then(() => {
+    if (token === run && hand === game.handNo && !gone.has(relative.seat)) sayText(relative.seat, script.draw(`kin/${relative.id}>${target}/${big}`, lines));
+  });
+  return true;
+}
+
 /** The rest of the table has opinions about what just happened. */
 function heckle(e, spoke) {
   const big = e.action === 'bet' || e.action === 'raise' || e.allIn;
   if (!big && e.action !== 'fold') return;
+  if (kinHeckle(e, big, e.seat === HUMAN ? 350 : spoke ? 1300 : 600)) return;
   const other = someone(e.seat);
   if (!other) return;
   if (e.seat === HUMAN) {
@@ -606,9 +626,29 @@ function choose(p) {
   me = p && { profile: p, portrait: portraits.get(p.id) };
   for (const b of $('roster').children) b.setAttribute('aria-pressed', String(b.dataset.id === (p?.id ?? '')));
   $('about').textContent = p ? `${p.name}: ${p.blurb}` : 'Just you, as yourself.';
+  rivals = rivals.filter((id) => id !== p?.id);
+  showRivals();
 }
 
-$('roster').replaceChildren(...[null, ...PROFILES].map((p) => {
+function showRivals(note = '') {
+  for (const b of $('rivals').children) {
+    b.hidden = b.dataset.id === me?.profile.id;
+    b.setAttribute('aria-pressed', String(rivals.includes(b.dataset.id)));
+  }
+  $('rival-count').textContent = rivals.length ? `${rivals.length} of 4 picked` : '(optional)';
+  $('rival-note').textContent = note || 'Tap up to four. Empty chairs are filled for you.';
+}
+
+function toggleRival(id) {
+  if (rivals.includes(id)) rivals = rivals.filter((r) => r !== id);
+  else if (rivals.length >= 4) return showRivals('All four chairs are taken. Tap someone to remove them.');
+  else rivals.push(id);
+  showRivals();
+  newGame();
+}
+
+/** A portrait with a name under it. */
+function faceButton(p, onTap) {
   const b = document.createElement('button');
   b.type = 'button';
   b.dataset.id = p?.id ?? '';
@@ -619,13 +659,16 @@ $('roster').replaceChildren(...[null, ...PROFILES].map((p) => {
     face.alt = '';
   } else face.textContent = '🙂';
   b.append(face, p?.name ?? 'Me');
-  b.addEventListener('click', () => {
-    choose(p);
-    // Show your pick on the table behind the menu, without your double sitting there.
-    newGame();
-  });
+  b.addEventListener('click', onTap);
   return b;
-}));
+}
+
+$('rivals').replaceChildren(...PROFILES.map((p) => faceButton(p, () => toggleRival(p.id))));
+$('roster').replaceChildren(...[null, ...PROFILES].map((p) => faceButton(p, () => {
+  choose(p);
+  // Show your pick on the table behind the menu, without your double sitting there.
+  newGame();
+})));
 choose(null);
 
 function startLevel(id) {
