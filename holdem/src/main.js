@@ -6,7 +6,9 @@ import { PROFILES } from './ai/profiles.js';
 import { LEVELS, awayWords } from './levels.js';
 import { chooseStyle, pickTell } from './ai/style.js';
 import { decide } from './ai/decide.js';
-import { Script, betLine, isScary, LORE, KIN, STAR_SIGN, starTier } from './ai/dialogue.js';
+import { Script, betLine, isScary, LORE, KIN, STAR_SIGN, VENUE_LINES, starTier } from './ai/dialogue.js';
+import { STAGES, HANDS_PER_LEVEL, cleanName, formatTime, newRun, createClock, checkpoint, restore, loadRun, saveRun } from './tournament.js';
+import { startRanked, submitTime, topTimes } from './board.js';
 import { addDrink, drunkness, drunkLabel, slur, hazyHint } from './ai/drinks.js';
 import { TableScene } from './scene/scene.js';
 import { UI } from './ui.js';
@@ -35,6 +37,10 @@ let betMood = []; // per seat: 'raise' or 'bluff' wording for the bet being made
 let drinks = [0, 0, 0, 0, 0];
 let nextStarAsk = 2; // hand number
 let tableScene = null; // a scripted moment to play once the cards are out
+let tour = null; // the tournament run being played, or null for a single table
+const clock = createClock();
+const storage = (() => { try { return window.localStorage; } catch { return null; } })();
+let playerName = '';
 // Seats that have visibly left. The rules engine is ahead of the animation, so
 // players[i].out would give away the result of an all-in before the cards land.
 const gone = new Set();
@@ -42,31 +48,42 @@ let run = 0; // bumps on restart so an old loop stops quietly
 
 const profileAt = (seat) => cast.find((p) => p.seat === seat);
 const nameOf = (seat) => (seat === HUMAN ? 'You' : profileAt(seat).name);
+const byId = (id) => PROFILES.find((p) => p.id === id);
 const seated = () => game.players.map((_, i) => ({ out: gone.has(i), drinks: drinks[i] }));
 const humanFolded = () => game.players[HUMAN].folded;
 const pause = (ms) => scene.tweens.wait(humanFolded() ? ms * 0.55 : ms);
 
 function newGame() {
-  cast = level.cast(Math.random, me?.profile.id, rivals);
+  // A saved tournament table keeps the same people, so reloading can't reshuffle them.
+  const saved = tour?.table;
+  cast = saved
+    ? saved.cast.map((id, i) => ({ ...byId(id), seat: i + 1 }))
+    : level.cast(Math.random, me?.profile.id, tour ? [] : rivals);
   scene.setLevel(level.id, cast);
-  ui.setCast(cast, me);
+  ui.setCast(cast, me, tour ? tour.name : playerName);
   script.away = awayWords(level, cast);
   $('app').dataset.level = level.id;
   game = new Game({
     players: [{ id: 'you', name: 'You', isHuman: true }, ...cast.map(({ id, name }) => ({ id, name }))],
     startingStack: 1000,
-    handsPerLevel: 5,
+    handsPerLevel: tour ? HANDS_PER_LEVEL : 5,
   });
+  if (saved) restore(game, saved);
   styles = [];
   gone.clear();
   nextStarAsk = 2;
   tableScene = null;
-  drinks = [0, 0, 0, 0, 0];
-  drinks.forEach((_, seat) => setDrinks(seat, 0));
+  drinks = saved ? [...saved.drinks] : [0, 0, 0, 0, 0];
+  drinks.forEach((count, seat) => setDrinks(seat, count));
+  game.players.forEach((p, seat) => {
+    if (p.out) gone.add(seat);
+    if (scene.characters[seat]) scene.characters[seat].root.visible = !p.out;
+  });
   const snap = { stacks: game.players.map((p) => p.stack), bets: [0, 0, 0, 0, 0], folded: [false, false, false, false, false], pot: 0 };
   snap.stacks.forEach((amount, seat) => scene.setStack(seat, amount));
   ui.update(snap, seated());
-  ui.setBlinds(1, game.blinds, game.anteSize);
+  ui.setBlinds(Math.max(1, game.handNo), game.blinds, game.anteSize);
+  showClock();
   ui.setDealer(-1);
 }
 
@@ -196,6 +213,7 @@ function idleChatter(e) {
   if (tipsy.length && chance(0.35)) speak(tipsy[Math.floor(Math.random() * tipsy.length)].seat, 'tipsy');
   else if (level.id === 'kitchen' && chance(0.1) && someone(-1)) speak(someone(-1).seat, 'nigel');
   else if (level.id === 'pub' && chance(0.25) && someone(-1)) speak(someone(-1).seat, 'pub');
+  else if (VENUE_LINES[level.id] && chance(0.25) && someone(-1)) sayText(someone(-1).seat, script.draw(`venue/${level.id}`, VENUE_LINES[level.id]));
   else if (familyHere() && chance(0.35)) playBanter();
   else if (e.dealer !== HUMAN && chance(0.65)) speak(e.dealer, 'deal');
   else if (e.handNo > 1 && chance(0.6)) playBanter();
@@ -522,7 +540,9 @@ async function takeTurn(token) {
     betMood[seat] = betLine(move.bluff);
     if (pickTell({ bluff: move.bluff }) === 'bluff') showTell(seat, 'bluff');
   }
-  return game.act(move);
+  const events = game.act(move);
+  record();
+  return events;
 }
 
 async function play() {
@@ -530,7 +550,10 @@ async function play() {
   while (token === run) {
     ui.toast('');
     ui.status('Shuffling…');
-    await animate(game.startHand(), token);
+    if (tour && !document.hidden) clock.start();
+    const dealt = game.startHand();
+    record();
+    await animate(dealt, token);
     while (token === run && game.actor !== null) {
       const events = await takeTurn(token);
       if (!events) return;
@@ -547,9 +570,10 @@ async function play() {
       ui.status(human.out ? `Out in ${place}${suffix} place` : `${level.name} champion!`);
       ui.toast(human.out ? `💸 Game over — you finished ${place}${suffix}.` : '🏆 You win the table!');
       audio.fanfare(!human.out);
-      const moveUp = !human.out && level.id === 'kitchen';
-      if (await ui.askNext(moveUp ? 'Head to Mrs. Murphy’s ☘ ▶' : 'Play Again ↻')) {
-        if (moveUp) startLevel('pub');
+      if (tour) return tableDone(!human.out, token);
+      const next = !human.out && STAGES[STAGES.indexOf(level.id) + 1];
+      if (await ui.askNext(next ? `Head to ${LEVELS[next].name} ▶` : 'Play Again ↻')) {
+        if (next) startLevel(next);
         else showMenu();
       }
       return;
@@ -558,6 +582,168 @@ async function play() {
     ui.clearBubbles();
   }
 }
+
+// ---------- the tournament ----------
+
+function showClock() {
+  const el = $('clock');
+  el.hidden = !tour;
+  if (tour) el.textContent = `Table ${Math.min(tour.stage + 1, STAGES.length)}/${STAGES.length} · ⏱ ${formatTime(clock.read())}`;
+}
+
+function saveProgress() {
+  if (!tour) return;
+  tour.elapsed = clock.read();
+  saveRun(storage, tour);
+}
+
+/**
+ * Called the moment the engine moves, before any animation, so that a reload
+ * can't take a result back.
+ */
+function record() {
+  if (!tour) return;
+  tour.table ??= { cast: cast.map((p) => p.id), stacks: game.players.map(() => 1000), committed: 0 };
+  checkpoint(tour.table, game);
+  tour.table.drinks = [...drinks];
+  if (game.over) {
+    clock.stop();
+    tour.elapsed = clock.read();
+    const lost = game.players[HUMAN].out;
+    if (lost) return saveRun(storage, null);
+    tour.stage++;
+    tour.table = null;
+    if (tour.stage === STAGES.length) {
+      storage && savePending({ runId: tour.runId, name: tour.name, ms: Math.round(tour.elapsed) });
+      return saveRun(storage, null);
+    }
+  }
+  saveProgress();
+}
+
+const PENDING = 'holdem-unsent-time';
+const savePending = (entry) => { try { if (entry) storage.setItem(PENDING, JSON.stringify(entry)); else storage.removeItem(PENDING); } catch { /* blocked */ } };
+const pending = () => { try { return JSON.parse(storage.getItem(PENDING)); } catch { return null; } };
+
+async function tableDone(won, token) {
+  const current = tour;
+  if (!won) {
+    ui.status(`Tournament over at table ${current.stage + 1}. Start again from the kitchen.`);
+    if (await ui.askNext('Back to the menu ↻')) showMenu();
+    return;
+  }
+  if (current.stage < STAGES.length) {
+    const next = LEVELS[STAGES[current.stage]];
+    ui.status(`Table ${current.stage} of ${STAGES.length} beaten in ${formatTime(current.elapsed)}`);
+    if (await ui.askNext(`On to ${next.name} ▶`)) startStage();
+    return;
+  }
+  ui.status(`You won the tournament in ${formatTime(current.elapsed)}!`);
+  const result = await sendTime({ runId: current.runId, name: current.name, ms: Math.round(current.elapsed) });
+  if (token !== run) return;
+  showMenu();
+  openBoard(result);
+}
+
+/** Puts a finished time on the board, keeping it to retry if the board can't be reached. */
+async function sendTime(entry) {
+  savePending(entry);
+  if (!entry.runId) {
+    savePending(null);
+    return { note: `${formatTime(entry.ms)}. This run started offline, so it can’t be ranked.` };
+  }
+  const result = await submitTime(entry);
+  if (!result) return { note: `${formatTime(entry.ms)} is saved on this phone. Open the leaderboard again to retry.` };
+  savePending(null);
+  if (result.error) return { note: `${formatTime(entry.ms)}. Not added: ${result.error}` };
+  return { board: result.board, mine: result.name, note: `${formatTime(entry.ms)} puts you at #${result.rank}.` };
+}
+
+async function openBoard(result = null) {
+  const list = $('board-list');
+  const note = $('board-note');
+  $('board').hidden = false;
+  list.replaceChildren();
+  note.textContent = 'Loading…';
+  const unsent = !result && pending();
+  if (unsent) result = await sendTime(unsent);
+  const rows = result?.board ?? (await topTimes())?.board;
+  note.textContent = result?.note ?? (!rows ? 'The leaderboard can’t be reached right now.' : rows.length ? 'Best time per name, all four tables.' : 'No times yet. Be the first.');
+  for (const row of rows ?? []) {
+    const item = document.createElement('li');
+    item.classList.toggle('mine', row.name === result?.mine);
+    const who = document.createElement('b');
+    who.textContent = row.name;
+    const time = document.createElement('span');
+    time.textContent = formatTime(row.ms);
+    item.append(who, time);
+    list.append(item);
+  }
+}
+
+/** Sits down at the table the run has reached. */
+function startStage() {
+  level = LEVELS[STAGES[tour.stage]];
+  $('overlay').hidden = true;
+  audio.clack(5);
+  restart();
+  saveProgress(); // any forfeit is now on record, so it can't be applied twice
+}
+
+function resumeRun(saved) {
+  if (saved.table && saved.table.stacks[0] - saved.table.committed <= 0) {
+    saveRun(storage, null);
+    showTournamentButtons();
+    $('name-note').textContent = 'That run is over: you left with all your chips in.';
+    return;
+  }
+  tour = saved;
+  clock.reset(saved.elapsed);
+  choose(saved.me ? byId(saved.me) : null);
+  startStage();
+}
+
+let starting = false;
+async function startTournament() {
+  if (starting) return;
+  const name = cleanName($('name').value);
+  if (!name) {
+    $('name-note').textContent = 'Type your name first.';
+    $('name').focus();
+    return;
+  }
+  starting = true;
+  audio.unlock();
+  $('tournament-btn').textContent = 'Starting…';
+  const fresh = newRun(name, me?.profile.id ?? null);
+  const ranked = await startRanked();
+  fresh.runId = ranked?.runId ?? null;
+  starting = false;
+  saveRun(storage, fresh);
+  resumeRun(fresh);
+  if (!fresh.runId) ui.toast('Leaderboard unreachable: this run won’t be ranked.', 4000);
+}
+
+function showTournamentButtons() {
+  const saved = loadRun(storage);
+  $('tournament-btn').textContent = saved
+    ? `Resume: table ${saved.stage + 1}/${STAGES.length} · ${formatTime(saved.elapsed)}`
+    : '🏆 Start tournament';
+  $('abandon-btn').hidden = !saved;
+}
+
+setInterval(() => {
+  if (!tour || !$('overlay').hidden) return;
+  showClock();
+  if (!game.over) saveProgress();
+}, 1000);
+// The timer only runs while the game is on screen.
+document.addEventListener('visibilitychange', () => {
+  if (!tour || !$('overlay').hidden) return;
+  if (document.hidden) { clock.stop(); if (!game.over) saveProgress(); }
+  else if (game.handNo > 0 && !game.over) clock.start();
+});
+addEventListener('pagehide', () => { if (tour && $('overlay').hidden && !game.over) saveProgress(); });
 
 function restart() {
   run++;
@@ -575,10 +761,18 @@ $('restart-btn').addEventListener('click', () => {
   if (!$('overlay').hidden) return;
   if (performance.now() - restartArmed < 2500) {
     restartArmed = 0;
-    restart();
+    if (tour) {
+      // In a tournament, restarting means the whole thing, from table one.
+      run++;
+      ui.cancel();
+      clock.stop();
+      saveRun(storage, null);
+      showMenu();
+      startTournament();
+    } else restart();
   } else {
     restartArmed = performance.now();
-    ui.status('Tap ↻ again to restart');
+    ui.status(tour ? 'Tap ↻ again to restart the whole tournament' : 'Tap ↻ again to restart');
   }
 });
 
@@ -673,6 +867,7 @@ choose(null);
 
 function startLevel(id) {
   audio.unlock();
+  tour = null;
   level = LEVELS[id];
   $('overlay').hidden = true;
   audio.clack(5);
@@ -685,17 +880,53 @@ function showMenu() {
   ui.cancel();
   scene.reset();
   $('peek-zone').hidden = true;
+  clock.stop();
+  tour = null;
+  level = LEVELS.kitchen;
   newGame();
   $('overlay').hidden = false;
+  showTournamentButtons();
   ui.status('Ready when you are');
 }
 
-for (const [button, id, label] of [['start-btn', 'kitchen', 'Kitchen Table 🃏'], ['pub-btn', 'pub', 'Mrs. Murphy’s ☘']]) {
+for (const [button, id, label] of [['start-btn', 'kitchen', 'Kitchen 🃏'], ['pub-btn', 'pub', 'Murphy’s ☘'], ['boat-btn', 'boat', 'Lake boat ⛵'], ['casino-btn', 'casino', 'Casino ♠']]) {
   const el = $(button);
   el.disabled = false;
   el.textContent = label;
   el.addEventListener('click', () => startLevel(id));
 }
+
+const NAME_KEY = 'holdem-name';
+try { $('name').value = storage.getItem(NAME_KEY) ?? ''; } catch { /* blocked */ }
+playerName = cleanName($('name').value);
+$('name').addEventListener('input', () => {
+  playerName = cleanName($('name').value);
+  $('name-note').textContent = '';
+  try { storage.setItem(NAME_KEY, playerName); } catch { /* blocked */ }
+  ui.setCast(cast, me, playerName);
+});
+$('tournament-btn').disabled = false;
+$('tournament-btn').addEventListener('click', () => {
+  const saved = loadRun(storage);
+  if (!saved) return startTournament();
+  audio.unlock();
+  resumeRun(saved);
+});
+let abandonArmed = false;
+$('abandon-btn').addEventListener('click', () => {
+  if (!abandonArmed) {
+    abandonArmed = true;
+    $('abandon-btn').textContent = 'Tap again to throw away that run';
+    return;
+  }
+  abandonArmed = false;
+  $('abandon-btn').textContent = 'Start over';
+  saveRun(storage, null);
+  showTournamentButtons();
+});
+$('board-btn').addEventListener('click', () => openBoard());
+$('board-close').addEventListener('click', () => { $('board').hidden = true; });
+showTournamentButtons();
 ui.status('Ready when you are');
 newGame();
 window.__booted = true;

@@ -14,7 +14,7 @@
 <body>
   <main id="app">
     <header id="topbar">
-      <div id="blinds">Blinds 10/20</div>
+      <div class="info"><div id="blinds">Blinds 10/20</div><div id="clock" hidden></div></div>
       <button id="sound-btn" class="icon-btn" type="button" aria-label="Sound on or off">🔊</button>
       <button id="restart-btn" class="icon-btn" type="button" aria-label="Restart game">↻</button>
     </header>
@@ -58,19 +58,36 @@
     <div id="overlay">
       <div class="card-box">
         <h1 id="overlay-title">Kitchen Table<br>Hold'em</h1>
-        <p id="overlay-text">Pick who you are, then pick a table.</p>
+        <p id="overlay-text">Enter your name and pick your look.</p>
+        <input id="name" type="text" maxlength="14" placeholder="Your name" aria-label="Your name" autocomplete="nickname" enterkeyhint="done">
+        <p id="name-note" aria-live="polite"></p>
         <div id="roster" class="faces" role="group" aria-label="Choose your character"></div>
         <p id="about" aria-live="polite"></p>
+        <button id="tournament-btn" type="button" class="btn yellow" disabled>Loading…</button>
+        <button id="abandon-btn" type="button" class="btn grey small" hidden>Start over</button>
+        <button id="board-btn" type="button" class="btn blue small">Leaderboard ⏱</button>
+        <p class="label">Or play a single table</p>
         <details id="rival-box">
           <summary>Pick your opponents <span id="rival-count"></span></summary>
           <p id="rival-note" aria-live="polite"></p>
           <div id="rivals" class="faces" role="group" aria-label="Choose your opponents"></div>
         </details>
-        <button id="start-btn" type="button" class="btn yellow" disabled>Loading…</button>
-        <button id="pub-btn" type="button" class="btn green" disabled>Mrs. Murphy’s ☘</button>
-        <!-- STUB: multi-table tournament mode is not built. The single-table game is already last player standing. -->
-        <button id="tournament-btn" type="button" class="btn grey" disabled>Multi-table tournament (coming soon)</button>
+        <div class="tables">
+          <button id="start-btn" type="button" class="btn yellow" disabled>Loading…</button>
+          <button id="pub-btn" type="button" class="btn green" disabled>Murphy’s ☘</button>
+          <button id="boat-btn" type="button" class="btn blue" disabled>Lake boat ⛵</button>
+          <button id="casino-btn" type="button" class="btn red" disabled>Casino ♠</button>
+        </div>
         <small id="parody">Brandon and Timothée are cartoon parodies. Not affiliated with or endorsed by anyone.</small>
+      </div>
+    </div>
+
+    <div id="board" class="sheet" hidden>
+      <div class="card-box">
+        <h2>Times to beat</h2>
+        <p id="board-note" aria-live="polite"></p>
+        <ol id="board-list"></ol>
+        <button id="board-close" type="button" class="btn yellow">Close</button>
       </div>
     </div>
   </main>
@@ -83,7 +100,7 @@
     setTimeout(function () {
       if (window.__booted) return;
       var t = document.getElementById('overlay-text');
-      var b = document.getElementById('start-btn');
+      var b = document.getElementById('tournament-btn');
       t.textContent = 'The game could not load. Check your connection (Three.js comes from cdn.jsdelivr.net) and reload.';
       b.textContent = 'Reload';
       b.disabled = false;
