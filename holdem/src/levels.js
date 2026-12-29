@@ -1,4 +1,4 @@
-// The two venues and who sits down at each. Seats 1-4 are the opponents.
+// The venues and who sits down at each. Seats 1-4 are the opponents.
 
 import { PROFILES } from './ai/profiles.js';
 
@@ -15,6 +15,16 @@ const seatAll = (list) => list.map((p, i) => ({ ...p, seat: i + 1 }));
 
 /** The player's choice of opponents: real people, not the player, four at most. */
 const picked = (ids, me) => [...new Set(ids)].filter((id) => id !== me && byId(id)).slice(0, 4).map(byId);
+
+// Everywhere outside the apartment fills empty chairs at random.
+function anyone(rng = Math.random, me = null, chosen = []) {
+  const mine = picked(chosen, me);
+  const rest = PROFILES.filter((p) => p.id !== me && !mine.includes(p));
+  return seatAll([...mine, ...draw(rest, 4 - mine.length, rng)]);
+}
+
+const HOME_PROPS = ['Nigel', 'toaster', 'fridge', 'knife block', 'kettle'];
+const PUB_PROPS = ['Murphy', 'pool table', 'darts', ' pub', 'Pub'];
 
 export const LEVELS = {
   kitchen: {
@@ -38,17 +48,9 @@ export const LEVELS = {
     // Words that would make no sense here.
     offstage: [],
   },
-  // Everywhere outside the apartment fills empty chairs at random.
-  pub: {
-    id: 'pub',
-    name: 'Mrs. Murphy’s',
-    cast(rng = Math.random, me = null, chosen = []) {
-      const mine = picked(chosen, me);
-      const rest = PROFILES.filter((p) => p.id !== me && !mine.includes(p));
-      return seatAll([...mine, ...draw(rest, 4 - mine.length, rng)]);
-    },
-    offstage: ['Nigel', 'toaster', 'fridge', 'knife block', 'kettle'],
-  },
+  pub: { id: 'pub', name: 'Mrs. Murphy’s', cast: anyone, offstage: HOME_PROPS },
+  boat: { id: 'boat', name: 'Lake Michigan', cast: anyone, offstage: [...HOME_PROPS, ...PUB_PROPS] },
+  casino: { id: 'casino', name: 'The Casino', cast: anyone, offstage: [...HOME_PROPS, ...PUB_PROPS] },
 };
 
 /** Lines that mention these must not be spoken: absent people and props. */

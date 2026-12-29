@@ -5,10 +5,20 @@ import { SEATS, DEALER, GLASSES, POT, DECK, MUCK, BOARD_Z, boardX } from './layo
 import { buildTable, buildKitchen } from './table.js';
 import { createCard } from './cards.js';
 import { buildPoolTable, buildPub } from './pub.js';
+import { buildBoatTable, buildBoat } from './boat.js';
+import { buildCasinoTable, buildCasino } from './casino.js';
 import { createPile, disposePile } from './chips.js';
 import { createCharacter } from './characters.js';
 import { createNigel } from './cat.js';
 import { createGlass } from './glass.js';
+
+// How to build each place, and the colour beyond its walls.
+const VENUES = {
+  kitchen: { build: () => [buildTable(), buildKitchen()], sky: 0x8ed8f0 },
+  pub: { build: () => [buildPoolTable(), buildPub()], sky: 0x2a1a14 },
+  boat: { build: () => [buildBoatTable(), buildBoat()], sky: 0x2c4488 },
+  casino: { build: () => [buildCasinoTable(), buildCasino()], sky: 0x1c070d },
+};
 
 const v3 = (x, z, y = 0) => new THREE.Vector3(x, y, z);
 const HERO_SCALE = 1.35;
@@ -96,12 +106,12 @@ export class TableScene {
     this.level = level;
     if (!this.venues[level]) {
       const venue = new THREE.Group();
-      venue.add(...(level === 'pub' ? [buildPoolTable(), buildPub()] : [buildTable(), buildKitchen()]));
+      venue.add(...VENUES[level].build());
       this.venues[level] = venue;
       this.scene.add(venue);
     }
     for (const [id, venue] of Object.entries(this.venues)) venue.visible = id === level;
-    this.renderer.setClearColor(level === 'pub' ? 0x2a1a14 : 0x8ed8f0);
+    this.renderer.setClearColor(VENUES[level].sky);
     this.nigel.root.visible = level === 'kitchen';
     for (let seat = 0; seat < 5; seat++) GLASSES[seat] && this.setDrinks(seat, 0);
 

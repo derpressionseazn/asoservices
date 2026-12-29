@@ -36,15 +36,15 @@ test('outside the apartment anyone but you can turn up', () => {
 });
 
 test('everyone present still has lines, and nobody mentions who is away', () => {
-  for (const id of ['kitchen', 'pub']) {
+  for (const id of Object.keys(LEVELS)) {
     for (const cast of casts(id)) {
       const script = new Script(seeded(2));
       script.away = awayWords(LEVELS[id], cast);
       assert.ok(LORE.some((l) => script.fits(l)));
       for (const p of cast) {
         for (const situation of Object.keys(LINES[p.id])) {
-          if (situation === 'nigel' && id === 'pub') continue;
-          if (situation === 'pub' && id === 'kitchen') continue;
+          if (situation === 'nigel' && id !== 'kitchen') continue;
+          if (situation === 'pub' && id !== 'pub') continue;
           const line = script.line(p.id, situation, { who: 'Them', amt: 5 });
           assert.ok(line && script.fits(line), `${id}: ${p.id}/${situation}`);
         }

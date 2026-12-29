@@ -536,3 +536,17 @@ BANTER.push(
   [['tara', 'You never call me.'], ['sian', 'You answer in horoscopes!'], ['tara', 'Very Scorpio of you.']],
   [['matt', 'Can you two not do this tonight?'], ['sian', 'Stay out of it.'], ['tara', 'Yeah, Matt. Stay out of it.']],
 );
+
+// Things anyone might say about where they are.
+export const VENUE_LINES = {
+  boat: [
+    'Is the table rocking, or is it me?', 'Look at that wheel all lit up.', 'Nobody drop a chip overboard.',
+    'I did not bring my sea legs.', 'Lake breeze. Lovely. My cards are moving.', 'Wave! Protect the pot!',
+    'If I lose, I’m swimming home.',
+  ],
+  casino: [
+    'No windows, no clocks. Suspicious.', 'Now this is a real table.', 'I can hear a slot machine calling me.',
+    'Act natural. We look very professional.', 'This felt is nicer than my couch.', 'Last table. No pressure.',
+    'Somebody comp me a sandwich.',
+  ],
+};

@@ -105,6 +105,17 @@ The deal moves one seat clockwise every hand; the deck and the D button move wit
 that seat. The dealer pays one ante for the whole table, equal to the small blind, so the ante rotates too.
 It is dead money in the pot, not a bet. A dealer who cannot cover the ante plus a big blind is let off.
 
+## Tournament and leaderboard
+
+Kitchen, Mrs. Murphy's, the lake boat, then the casino, against the clock. Busting ends the run. Blinds rise every
+3 hands, and opponents are not picked. A reload resumes the run; anything put into an unfinished hand is forfeited.
+The timer runs only while the game is on screen.
+
+The leaderboard is `../worker/` (a Cloudflare Worker with a SQLite Durable Object, set up by `../wrangler.jsonc`).
+Run it locally from the repository root with `npx wrangler dev`. It checks that a time is plausible, but the game
+runs in the player's browser, so a determined person can cheat. To delete an entry: Cloudflare dashboard >
+Durable Objects > Data Studio > table `times`.
+
 ## How to read the opponents
 
 Spoilers. Each character picks a style every hand, weighted toward their personality.
@@ -116,13 +127,12 @@ Spoilers. Each character picks a style every hand, weighted toward their persona
 
 ## Simplified or skipped
 
-- **Tournament mode** is a stub (a disabled "Multi-table tournament" button). The single table already plays
-  to last player standing, and ends early if you are knocked out.
+- **Tournament:** see below.
 - **AI** judges its odds against one random hand, adjusted roughly for the number of opponents. It does not
   track your habits or put you on a range.
 - **Dealer button** moves to the next player still in; there is no dead-button rule.
 - **Blinds** and the ante rise every 5 hands.
-- **No saving.** Reloading starts a new game (only the mute setting is remembered).
+- **Saving:** single tables are not saved; a tournament run is.
 - **Dialogue** is a fixed script of lines picked by situation, without voice audio.
 - **Art** is simple 3D shapes, canvas textures and emoji, so emoji look differs between phones.
   Chip stacks show rough size, not exact denominations.

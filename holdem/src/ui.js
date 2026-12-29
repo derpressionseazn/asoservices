@@ -29,7 +29,7 @@ export class UI {
   }
 
   /** Puts names and colours on the plates for whoever is playing. */
-  setCast(cast, me = null) {
+  setCast(cast, me = null, playerName = '') {
     this.cast = [];
     for (const p of cast) this.cast[p.seat] = p;
     this.seats.forEach(({ plate, name }, seat) => {
@@ -41,8 +41,8 @@ export class UI {
         const face = document.createElement('img');
         face.src = me.portrait;
         face.alt = '';
-        name.replaceChildren(face, p.name);
-      } else name.replaceChildren(dot, p?.name ?? 'You');
+        name.replaceChildren(face, playerName || p.name);
+      } else name.replaceChildren(dot, p?.name ?? (playerName || 'You'));
     });
     this.layout();
   }
