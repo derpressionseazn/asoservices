@@ -78,7 +78,7 @@ You can also choose up to four opponents, at either table. Empty chairs are fill
 - **Mrs. Murphy's:** an Irish pub, dealt on a pool table, against four drawn at random from everyone.
   Any new location outside the apartment should do the same.
 
-The roster is Rae, Ashley, Gretchen, Tara, Tony, Seamus, Austin, Brandon, Timothée, Matt, Sian and Leslie. Matt and Sian are married, and Tara (who wears a marathon
+The roster is Rae, Ashley, Gretchen, Tara, Tony, Seamus, Austin, Brandon, Timothée, Matt, Sian and Leslie. Leslie, Ashley and Seamus are roommates, as are Tara, Rae and Gretchen. Matt and Sian are married, and Tara (who wears a marathon
 medal) and Sian are sisters. Their lines for each other are `KIN` and the family exchanges in
 `src/ai/dialogue.js`. Brandon and
 Timothée are cartoon parodies of public figures, with invented, non-political lines; the game says they
@@ -121,7 +121,7 @@ Durable Objects > Data Studio > table `times`.
 Spoilers. Each character picks a style every hand, weighted toward their personality.
 
 - A thought bubble (💭) with a sway means they may have changed style. It does not say to what.
-- Each has a bluff tell: Rae 💅 and a finger tap, Ashley 💧 and a shiver, Gretchen 🎵 and a sway, Tara 🤷 and a shrug.
+- Each has a bluff tell: Rae 💅 and a finger tap, Ashley 🔥 and a shiver, Gretchen 🎵 and a sway, Tara 🤷 and a shrug.
 - Listen, too. Bluffs usually come with shiftier lines, but honest bets sometimes do as well.
 - Tells are unreliable on purpose: about two in three bluffs leak, and honest hands occasionally do.
 

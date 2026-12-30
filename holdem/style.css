@@ -53,12 +53,12 @@ button:disabled { opacity: 0.45; cursor: default; }
 #topbar {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: max(6px, env(safe-area-inset-top)) 10px 8px;
+  gap: 6px;
+  padding: max(6px, env(safe-area-inset-top)) 8px 8px;
   background: #ff7a59;
   border-bottom: 3px solid var(--ink);
 }
-#blinds { font-weight: 800; font-size: 15px; color: #fff; text-shadow: 0 2px 0 var(--ink); }
+#blinds { font-weight: 800; font-size: 13px; color: #fff; text-shadow: 0 2px 0 var(--ink); }
 .icon-btn { font-size: 22px; line-height: 1; border-radius: 14px; }
 
 #stage { position: relative; flex: 1; min-height: 0; overflow: hidden; }
@@ -301,6 +301,24 @@ button:disabled { opacity: 0.45; cursor: default; }
 .card-box #name-note { margin-top: -8px; font-size: 13px; color: #a3263a; }
 #name-note:empty { display: none; }
 .sheet { z-index: 11; }
+.plain { padding-left: 18px; text-align: left; font-size: 14px; font-weight: 700; line-height: 1.35; }
+.plain li { margin-bottom: 4px; }
+#new-run { display: flex; flex-direction: column; gap: 12px; flex: none; }
+.tabs { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tabs button { font-size: 14px; min-height: 44px; }
+.tabs button[aria-pressed="true"] { background: #ffe14d; }
+#rules-body { flex: 1; min-height: 0; overflow-y: auto; text-align: left; }
+#ranks { list-style: none; counter-reset: rank; }
+#ranks li { counter-increment: rank; padding: 6px 0; border-bottom: 1px solid #2b1d4222; }
+#ranks b::before { content: counter(rank) ". "; }
+#ranks span { display: block; font-size: 13px; opacity: 0.75; }
+#ranks p { display: flex; gap: 4px; margin-top: 3px; }
+#ranks i { min-width: 34px; padding: 2px 3px; font-style: normal; font-size: 15px; font-weight: 800; text-align: center; background: #fff; border: 2px solid var(--ink); border-radius: 6px; }
+#ranks i.red { color: #d11f3a; }
+#howto h3 { margin: 10px 0 4px; font-size: 16px; color: #a3263a; }
+#howto p, #howto li { font-size: 14px; font-weight: 600; line-height: 1.35; }
+#howto ol, #howto ul { padding-left: 20px; }
+#rules .card-box { height: 100%; }
 .sheet h2 { font-size: 24px; color: #ff5a4d; }
 #board-list { list-style: none; counter-reset: place; overflow-y: auto; text-align: left; }
 #board-list li { display: flex; gap: 8px; padding: 6px 8px; font-weight: 700; border-bottom: 1px solid #2b1d4222; counter-increment: place; }

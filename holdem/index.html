@@ -15,6 +15,7 @@
   <main id="app">
     <header id="topbar">
       <div class="info"><div id="blinds">Blinds 10/20</div><div id="clock" hidden></div></div>
+      <button id="rules-btn" class="icon-btn" type="button" aria-label="Hand rankings and how to play">?</button>
       <button id="sound-btn" class="icon-btn" type="button" aria-label="Sound on or off">🔊</button>
       <button id="restart-btn" class="icon-btn" type="button" aria-label="Restart game">↻</button>
     </header>
@@ -58,15 +59,10 @@
     <div id="overlay">
       <div class="card-box">
         <h1 id="overlay-title">Kitchen Table<br>Hold'em</h1>
-        <p id="overlay-text">Enter your name and pick your look.</p>
-        <input id="name" type="text" maxlength="14" placeholder="Your name" aria-label="Your name" autocomplete="nickname" enterkeyhint="done">
-        <p id="name-note" aria-live="polite"></p>
+        <p id="overlay-text">Pick your look, then pick a table.</p>
         <div id="roster" class="faces" role="group" aria-label="Choose your character"></div>
         <p id="about" aria-live="polite"></p>
-        <button id="tournament-btn" type="button" class="btn yellow" disabled>Loading…</button>
-        <button id="abandon-btn" type="button" class="btn grey small" hidden>Start over</button>
-        <button id="board-btn" type="button" class="btn blue small">Leaderboard ⏱</button>
-        <p class="label">Or play a single table</p>
+        <p class="label">Play a single table</p>
         <details id="rival-box">
           <summary>Pick your opponents <span id="rival-count"></span></summary>
           <p id="rival-note" aria-live="polite"></p>
@@ -78,6 +74,9 @@
           <button id="boat-btn" type="button" class="btn blue" disabled>Lake boat ⛵</button>
           <button id="casino-btn" type="button" class="btn red" disabled>Casino ♠</button>
         </div>
+        <button id="howto-btn" type="button" class="btn grey small">How to play poker</button>
+        <button id="board-btn" type="button" class="btn blue small">Leaderboard ⏱</button>
+        <button id="tournament-btn" type="button" class="btn yellow" disabled>Loading…</button>
         <small id="parody">Brandon and Timothée are cartoon parodies. Not affiliated with or endorsed by anyone.</small>
       </div>
     </div>
@@ -90,6 +89,78 @@
         <button id="board-close" type="button" class="btn yellow">Close</button>
       </div>
     </div>
+
+    <div id="intro" class="sheet" hidden>
+      <div class="card-box">
+        <h2>The tournament</h2>
+        <ul class="plain">
+          <li>Beat four tables in order: <b>Kitchen, Mrs. Murphy’s, Lake boat, Casino</b>.</li>
+          <li>Win a table by taking everyone’s chips.</li>
+          <li>Go broke once and you start again from the kitchen.</li>
+          <li>Blinds rise every 3 hands, and opponents are drawn for you.</li>
+          <li>You’re timed. The fastest finishers make the leaderboard.</li>
+          <li>Closing the game pauses it. Chips already bet in that hand are lost.</li>
+        </ul>
+        <div id="new-run">
+          <input id="name" type="text" maxlength="14" placeholder="Your name" aria-label="Your name" autocomplete="nickname" enterkeyhint="go">
+          <p id="name-note" aria-live="polite"></p>
+        </div>
+        <button id="intro-go" type="button" class="btn yellow">Start the clock</button>
+        <button id="abandon-btn" type="button" class="btn grey small" hidden>Start over</button>
+        <button id="intro-close" type="button" class="btn grey small">Not now</button>
+      </div>
+    </div>
+
+    <div id="rules" class="sheet" hidden>
+      <div class="card-box">
+        <div class="tabs">
+          <button id="tab-ranks" type="button" aria-pressed="true">Hand rankings</button>
+          <button id="tab-howto" type="button" aria-pressed="false">How to play</button>
+        </div>
+        <div id="rules-body">
+        <ol id="ranks">
+          <li><b>Royal flush</b><span>A to 10, all one suit</span><p><i>A♠</i><i>K♠</i><i>Q♠</i><i>J♠</i><i>10♠</i></p></li>
+          <li><b>Straight flush</b><span>Five in a row, one suit</span><p><i class="red">9♥</i><i class="red">8♥</i><i class="red">7♥</i><i class="red">6♥</i><i class="red">5♥</i></p></li>
+          <li><b>Four of a kind</b><span>Four of one rank</span><p><i>Q♠</i><i class="red">Q♥</i><i class="red">Q♦</i><i>Q♣</i><i>4♠</i></p></li>
+          <li><b>Full house</b><span>Three of a kind plus a pair</span><p><i>J♠</i><i class="red">J♥</i><i class="red">J♦</i><i>6♣</i><i>6♠</i></p></li>
+          <li><b>Flush</b><span>Five of one suit</span><p><i class="red">K♦</i><i class="red">J♦</i><i class="red">8♦</i><i class="red">5♦</i><i class="red">2♦</i></p></li>
+          <li><b>Straight</b><span>Five in a row, any suits</span><p><i>10♣</i><i class="red">9♦</i><i>8♠</i><i class="red">7♥</i><i>6♣</i></p></li>
+          <li><b>Three of a kind</b><span>Three of one rank</span><p><i>7♠</i><i class="red">7♥</i><i class="red">7♦</i><i>K♣</i><i>2♠</i></p></li>
+          <li><b>Two pair</b><span>Two different pairs</span><p><i>A♣</i><i class="red">A♦</i><i>9♠</i><i class="red">9♥</i><i>5♣</i></p></li>
+          <li><b>One pair</b><span>Two of one rank</span><p><i>10♠</i><i class="red">10♦</i><i class="red">K♥</i><i>7♣</i><i>3♠</i></p></li>
+          <li><b>High card</b><span>None of the above</span><p><i>A♠</i><i class="red">J♦</i><i>8♣</i><i class="red">6♥</i><i>2♠</i></p></li>
+        </ol>
+        <div id="howto" hidden>
+          <h3>The goal</h3>
+          <p>Win chips, by having the best five-card hand or by getting everyone else to fold.</p>
+          <h3>A hand</h3>
+          <ol>
+            <li>Two players post the <b>blinds</b> (forced bets), and the dealer adds an <b>ante</b>.</li>
+            <li>Everyone gets two private cards, then there’s a betting round.</li>
+            <li><b>Flop:</b> three shared cards, then betting.</li>
+            <li><b>Turn:</b> a fourth card, then betting.</li>
+            <li><b>River:</b> a fifth card, then the last betting.</li>
+            <li><b>Showdown:</b> best five from your two plus the five shared wins. Ties split the pot.</li>
+          </ol>
+          <h3>Your choices</h3>
+          <ul>
+            <li><b>Fold:</b> give up the hand.</li>
+            <li><b>Check:</b> pass, if there’s no bet to match.</li>
+            <li><b>Call:</b> match the current bet.</li>
+            <li><b>Raise:</b> bet more.</li>
+            <li><b>All in:</b> bet every chip you have.</li>
+          </ul>
+          <h3>Starter tips</h3>
+          <ul>
+            <li>Fold weak cards early. It’s free unless you’re a blind.</li>
+            <li>High cards, pairs and suited neighbours are good starts.</li>
+            <li>Watch for tells, but don’t fully trust them.</li>
+          </ul>
+        </div>
+        </div>
+        <button id="rules-close" type="button" class="btn yellow">Close</button>
+      </div>
+    </div>
   </main>
 
   <noscript><p>This game needs JavaScript.</p></noscript>
@@ -100,7 +171,7 @@
     setTimeout(function () {
       if (window.__booted) return;
       var t = document.getElementById('overlay-text');
-      var b = document.getElementById('tournament-btn');
+      var b = document.getElementById('start-btn');
       t.textContent = 'The game could not load. Check your connection (Three.js comes from cdn.jsdelivr.net) and reload.';
       b.textContent = 'Reload';
       b.disabled = false;

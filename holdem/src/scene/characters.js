@@ -111,7 +111,7 @@ const HAIR = {
     };
   },
 
-  /** Choppy dark-blue bob with a heavy side-swept fringe. */
+  /** Choppy dark-blue bob with full bangs. */
   rae: () => ({
     base: [
       hairCap(0.5, 1.5),
@@ -120,10 +120,11 @@ const HAIR = {
         lock([[s * 0.1, 0.46, 0.05], [s * 0.42, 0.26, 0.16], [s * 0.5, -0.1, 0.14], [s * 0.41, -0.47, 0.2]], 0.15, 0.05),
         lock([[s * 0.1, 0.44, -0.1], [s * 0.47, 0.2, 0], [s * 0.55, -0.15, -0.02], [s * 0.53, -0.52, 0.04]], 0.15, 0.04),
       ]),
-      lock([[-0.16, 0.45, 0.16], [0.08, 0.41, 0.36], [0.27, 0.27, 0.39], [0.43, 0.02, 0.28]], 0.13, 0.04),
+      // Bangs, cut straight across just above the brows.
+      ...[-0.27, -0.18, -0.09, 0, 0.09, 0.18, 0.27].map((x) => lock([[x * 0.4, 0.5, 0.1], [x * 0.8, 0.43, 0.33], [x, 0.3, 0.43], [x * 1.05, 0.18, 0.44 - Math.abs(x) * 0.12]], 0.075, 0.048)),
     ],
     shine: [
-      lock([[-0.18, 0.47, 0.17], [0.0, 0.46, 0.35], [0.18, 0.36, 0.42], [0.37, 0.14, 0.36]], 0.055, 0.02),
+      ...[-0.15, 0.08].map((x) => lock([[x * 0.4, 0.52, 0.16], [x * 0.8, 0.45, 0.39], [x, 0.32, 0.5], [x * 1.04, 0.23, 0.5]], 0.028, 0.012)),
       lock([[-0.16, 0.45, 0.14], [-0.34, 0.33, 0.29], [-0.45, 0.08, 0.27], [-0.46, -0.3, 0.27]], 0.05, 0.02),
     ],
   }),
@@ -398,8 +399,10 @@ function buildHead(p) {
       skull.add(g);
       earrings.push(g);
     }
-  } else if (p.id === 'rae') { // brow stud and nose ring
-    skull.add(new THREE.Mesh(merge([ball(0.016, [-0.26, 0.17, 0.4]), new THREE.TorusGeometry(0.024, 0.007, 6, 12).translate(0.04, -0.125, 0.47)]), toon(0xe6e9ee)));
+  } else if (p.id === 'rae') { // nose ring, through the nostril
+    skull.add(new THREE.Mesh(new THREE.TorusGeometry(0.03, 0.008, 8, 20).rotateY(0.6).translate(0.038, -0.126, 0.492), flat(0xf4f7fb)));
+  } else if (p.id === 'ashley') { // nose stud
+    skull.add(new THREE.Mesh(ball(0.016, [-0.038, -0.112, 0.484]), flat(0xf4f7fb)));
   }
   return { skull, ctx, tex, earrings };
 }

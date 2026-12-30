@@ -17,7 +17,7 @@ import * as audio from './audio.js';
 const $ = (id) => document.getElementById(id);
 const HUMAN = 0;
 const MOODS = {
-  rae: 'sly', ashley: 'nervous', gretchen: 'happy', tara: 'wink',
+  rae: 'sly', ashley: 'sly', gretchen: 'happy', tara: 'wink',
   tony: 'happy', seamus: 'happy', austin: 'wink', brandon: 'sly', timothee: 'nervous', matt: 'happy', sian: 'sly', leslie: 'happy',
 };
 
@@ -40,7 +40,6 @@ let tableScene = null; // a scripted moment to play once the cards are out
 let tour = null; // the tournament run being played, or null for a single table
 const clock = createClock();
 const storage = (() => { try { return window.localStorage; } catch { return null; } })();
-let playerName = '';
 // Seats that have visibly left. The rules engine is ahead of the animation, so
 // players[i].out would give away the result of an all-in before the cards land.
 const gone = new Set();
@@ -60,7 +59,7 @@ function newGame() {
     ? saved.cast.map((id, i) => ({ ...byId(id), seat: i + 1 }))
     : level.cast(Math.random, me?.profile.id, tour ? [] : rivals);
   scene.setLevel(level.id, cast);
-  ui.setCast(cast, me, tour ? tour.name : playerName);
+  ui.setCast(cast, me, tour?.name);
   script.away = awayWords(level, cast);
   $('app').dataset.level = level.id;
   game = new Game({
@@ -239,13 +238,14 @@ function emote(seat, action, label, allIn) {
   return null;
 }
 
-/** Is there a couple or a pair of sisters at the table? */
+/** Are there family or roommates at the table? */
 const familyHere = () => present().some((a) => present().some((b) => KIN[`${a.id}>${b.id}`]));
 
-/** A spouse or sister gets the first word. Returns false if there's none to say it. */
+/** A spouse, sister or roommate gets the first word. Returns false if there's none to say it. */
 function kinHeckle(e, big, delay) {
   const target = e.seat === HUMAN ? me?.profile.id : profileAt(e.seat).id;
-  const relative = present().find((p) => p.seat !== e.seat && KIN[`${p.id}>${target}`]);
+  const relatives = present().filter((p) => p.seat !== e.seat && KIN[`${p.id}>${target}`]);
+  const relative = relatives[Math.floor(Math.random() * relatives.length)];
   if (!relative || !chance(big ? 0.65 : 0.4)) return false;
   const lines = KIN[`${relative.id}>${target}`][big ? 'raise' : 'fold'];
   const token = run;
@@ -533,7 +533,7 @@ async function takeTurn(token) {
   } else {
     const p = profileAt(seat);
     ui.status(`${p.name} is thinking…`);
-    scene.characters[seat].setMood(p.id === 'ashley' ? 'nervous' : 'neutral');
+    scene.characters[seat].setMood('neutral');
     await pause(450 + Math.random() * 550);
     if (token !== run) return null;
     move = decide(game, p, styles[seat], Math.random, drinks[seat]);
@@ -694,7 +694,7 @@ function resumeRun(saved) {
   if (saved.table && saved.table.stacks[0] - saved.table.committed <= 0) {
     saveRun(storage, null);
     showTournamentButtons();
-    $('name-note').textContent = 'That run is over: you left with all your chips in.';
+    openIntro('That run is over: you left with all your chips in.');
     return;
   }
   tour = saved;
@@ -708,17 +708,20 @@ async function startTournament() {
   if (starting) return;
   const name = cleanName($('name').value);
   if (!name) {
-    $('name-note').textContent = 'Type your name first.';
+    openIntro('Type your name first.');
     $('name').focus();
     return;
   }
   starting = true;
   audio.unlock();
-  $('tournament-btn').textContent = 'Starting…';
+  $('intro-go').textContent = 'Starting…';
+  $('intro-go').disabled = true;
   const fresh = newRun(name, me?.profile.id ?? null);
   const ranked = await startRanked();
   fresh.runId = ranked?.runId ?? null;
   starting = false;
+  $('intro-go').disabled = false;
+  $('intro').hidden = true;
   saveRun(storage, fresh);
   resumeRun(fresh);
   if (!fresh.runId) ui.toast('Leaderboard unreachable: this run won’t be ranked.', 4000);
@@ -727,9 +730,28 @@ async function startTournament() {
 function showTournamentButtons() {
   const saved = loadRun(storage);
   $('tournament-btn').textContent = saved
-    ? `Resume: table ${saved.stage + 1}/${STAGES.length} · ${formatTime(saved.elapsed)}`
-    : '🏆 Start tournament';
+    ? `Resume tournament: table ${saved.stage + 1}/${STAGES.length} · ${formatTime(saved.elapsed)}`
+    : '🏆 Tournament';
+}
+
+/** Explains the tournament and asks for a name, or offers to resume. */
+function openIntro(note = '') {
+  const saved = loadRun(storage);
+  $('new-run').hidden = Boolean(saved);
   $('abandon-btn').hidden = !saved;
+  $('abandon-btn').textContent = 'Start over';
+  $('intro-go').textContent = saved ? `Resume as ${saved.name}` : 'Start the clock';
+  $('name-note').textContent = note;
+  $('intro').hidden = false;
+}
+
+function openRules(tab) {
+  for (const id of ['ranks', 'howto']) {
+    $(id).hidden = id !== tab;
+    $(`tab-${id}`).setAttribute('aria-pressed', String(id === tab));
+  }
+  $('rules-body').scrollTop = 0;
+  $('rules').hidden = false;
 }
 
 setInterval(() => {
@@ -898,20 +920,26 @@ for (const [button, id, label] of [['start-btn', 'kitchen', 'Kitchen 🃏'], ['p
 
 const NAME_KEY = 'holdem-name';
 try { $('name').value = storage.getItem(NAME_KEY) ?? ''; } catch { /* blocked */ }
-playerName = cleanName($('name').value);
 $('name').addEventListener('input', () => {
-  playerName = cleanName($('name').value);
   $('name-note').textContent = '';
-  try { storage.setItem(NAME_KEY, playerName); } catch { /* blocked */ }
-  ui.setCast(cast, me, playerName);
+  try { storage.setItem(NAME_KEY, cleanName($('name').value)); } catch { /* blocked */ }
 });
+$('name').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('intro-go').click(); });
 $('tournament-btn').disabled = false;
-$('tournament-btn').addEventListener('click', () => {
+$('tournament-btn').addEventListener('click', () => openIntro());
+$('intro-close').addEventListener('click', () => { $('intro').hidden = true; });
+$('intro-go').addEventListener('click', () => {
   const saved = loadRun(storage);
   if (!saved) return startTournament();
+  $('intro').hidden = true;
   audio.unlock();
   resumeRun(saved);
 });
+$('rules-btn').addEventListener('click', () => openRules('ranks'));
+$('howto-btn').addEventListener('click', () => openRules('howto'));
+$('tab-ranks').addEventListener('click', () => openRules('ranks'));
+$('tab-howto').addEventListener('click', () => openRules('howto'));
+$('rules-close').addEventListener('click', () => { $('rules').hidden = true; });
 let abandonArmed = false;
 $('abandon-btn').addEventListener('click', () => {
   if (!abandonArmed) {
@@ -923,6 +951,7 @@ $('abandon-btn').addEventListener('click', () => {
   $('abandon-btn').textContent = 'Start over';
   saveRun(storage, null);
   showTournamentButtons();
+  openIntro();
 });
 $('board-btn').addEventListener('click', () => openBoard());
 $('board-close').addEventListener('click', () => { $('board').hidden = true; });
