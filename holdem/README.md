@@ -78,7 +78,7 @@ You can also choose up to four opponents, at either table. Empty chairs are fill
 - **Mrs. Murphy's:** an Irish pub, dealt on a pool table, against four drawn at random from everyone.
   Any new location outside the apartment should do the same.
 
-The roster is Rae, Ashley, Gretchen, Tara, Tony, Seamus, Austin, Brandon, Timothée, Matt and Sian. Matt and Sian are married, and Tara (who wears a marathon
+The roster is Rae, Ashley, Gretchen, Tara, Tony, Seamus, Austin, Brandon, Timothée, Matt, Sian and Leslie. Matt and Sian are married, and Tara (who wears a marathon
 medal) and Sian are sisters. Their lines for each other are `KIN` and the family exchanges in
 `src/ai/dialogue.js`. Brandon and
 Timothée are cartoon parodies of public figures, with invented, non-political lines; the game says they

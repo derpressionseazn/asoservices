@@ -97,4 +97,12 @@ export const PROFILES = [
     base: { open: 0.3, raise: 0.48, value: 0.65, bluff: 0.18, sticky: 0.03, aggression: 0.65, sizes: [3, 4, 2] },
     styles: { bully: 3, balanced: 3, maniac: 2, station: 1 },
   },
+  {
+    id: 'leslie', name: 'Leslie', seat: 3,
+    color: 0xd61f8c, css: '#f02ea0', hair: 0x4a2a17, shine: 0xe7c06a, skin: 0xcf9568, eyes: '#4a2a14', lips: '#c22a52',
+    blurb: 'Over the top. Every hand is the biggest moment of her life.',
+    emote: '💃', tell: { bubble: '💋', move: 'wave' },
+    base: { open: 0.24, raise: 0.44, value: 0.63, bluff: 0.22, sticky: 0.07, aggression: 0.72, sizes: [2, 3, 4] },
+    styles: { maniac: 4, bully: 3, balanced: 2, station: 1 },
+  },
 ];
