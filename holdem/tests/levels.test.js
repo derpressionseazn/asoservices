@@ -75,10 +75,12 @@ test('picked opponents sit down, and empty chairs are filled', () => {
   assert.ok(!LEVELS.pub.cast(seeded(1), 'matt', ['matt', 'matt']).some((p) => p.id === 'matt'));
 });
 
-test('the couple and the sisters have words for each other', () => {
-  assert.deepEqual(Object.keys(KIN).sort(), ['matt>sian', 'sian>matt', 'sian>tara', 'tara>sian']);
+test('family and roommates have words for each other', () => {
+  const homes = [['matt', 'sian'], ['sian', 'tara'], ['leslie', 'ashley', 'seamus'], ['tara', 'rae', 'gretchen']];
+  const pairs = homes.flatMap((home) => home.flatMap((a) => home.filter((b) => b !== a).map((b) => `${a}>${b}`)));
+  assert.deepEqual(Object.keys(KIN).sort(), pairs.sort());
   const script = new Script(seeded(4));
-  for (const pair of [['matt', 'sian'], ['sian', 'tara']]) {
+  for (const pair of homes) {
     for (let i = 0; i < 4; i++) {
       const scene = script.banter(pair, true);
       assert.ok(scene.every(([who]) => pair.includes(who)));

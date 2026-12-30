@@ -28,25 +28,25 @@ export const LINES = {
   },
 
   ashley: {
-    deal: ['My turn to deal? Okay. Okay. I washed my hands.', 'I counted the deck. Twice. It\'s 52. I checked again.', 'If I flash a card, please be kind.', 'I\'ve paid the ante. I\'ll need a minute to grieve.', 'Dealing clockwise. As the law intended.'],
-    fold: ['Absolutely not. Fold.', 'I have a mortgage to imagine.', 'Nope. My horoscope said "avoid diamonds."', 'I fold. I also fold laundry. I\'m consistent.', 'These two cards have never even met.', 'Goodbye, twenty chips. You were so young.'],
-    check: ['Check. Checking. Is that okay?', 'Free card? I love free things.', 'I\'ll just sit here and not breathe.', 'Check. Please nobody do anything loud.'],
-    call: ['Fine. But I\'m not happy about it.', 'I ran the numbers. The numbers shrugged.', 'Calling. My palms are a swimming pool.', 'Okay. Deep breath. Call.', 'I\'ll call, but I\'m keeping my coat on.'],
-    raise: ['I\'d like to raise, if it\'s not a bother.', 'I have a spreadsheet, and it says raise.', 'Raise. Oh, that felt powerful. I hated it.', 'I waited forty minutes for this. Raise.', 'I don\'t do this often. You should worry.'],
-    bluff: ['Raise! Why is my voice so high? It\'s always this high.', 'I am very calm and this is a normal bet.', 'Is it warm in here? It\'s warm. Raise.', 'I definitely looked at my cards before doing this.'],
-    allin: ['Everything. Oh no. I said it out loud.', 'All in. Someone hold my hand. Not you, Rae.', 'I\'ve done the math and also a small prayer.'],
-    win: ['I won? I WON. Sorry. Sorry! I won.', 'Patience. And terror. Mostly terror.', 'I\'d like these stacked by color, please.', 'See? This is why we wait.', 'I\'m going to put this in a savings account.'],
-    steal: ['You all folded? To ME?', 'Oh thank goodness.', 'I will be thinking about this for nine years.'],
-    lose: ['I knew it. I KNEW it. I said it in my head.', 'This is exactly what my dream was about.', 'It\'s fine. I\'ll just never play again until next hand.', 'I should have stuck to puzzles.'],
-    reactRaise: ['{amt}?! That\'s a car payment!', 'Oh, {who}, no. Think of your family.', 'I need to lie down and I\'m not even in this one.', 'Why would {who} do that? WHY?'],
-    reactFold: ['Good call, {who}. Safety first.', 'See, {who} gets it.', 'Join me, {who}. It\'s peaceful over here.'],
-    board: ['I don\'t like that card. I don\'t like its energy.', 'Oh. Oh no. Or good? No. Oh no.', 'Statistically, someone is about to be upset.'],
-    scary: ['That board is a haunted house.', 'I can count at least six ways this goes badly.'],
-    hurry: ['Take your time! But also I\'m dying.', 'No pressure. I\'ve only chewed through one pencil.', 'Is it a yes? Is it a no? I can\'t feel my feet.'],
-    poke: ['AH. Sorry. Hi.', 'My hair takes two hours. Please respect the hair.', 'I brought hand sanitizer for the chips.'],
-    out: ['Honestly? Relief.', 'I\'m out. I\'ll do the dishes.'],
-    humanOut: ['Oh no, you were so brave.', 'I\'ll text you a list of safer hobbies.'],
-    blinds: ['The blinds went UP? Who approved this?'],
+    deal: ['My deal. Sit up straight.', 'Cards are coming. Try to keep up.', 'I shuffle like I play: no mercy.', 'Ante\'s paid. Now I collect.'],
+    fold: ['Not worth my time.', 'Fold. I pick my battles, then I win them.', 'You can have that scrap.', 'I\'ll wait. You won\'t enjoy why.'],
+    check: ['Check. Go on. I dare you.', 'Check. I\'m watching your hands.', 'Your move. Choose carefully.', 'Check. Don\'t get comfortable.'],
+    call: ['Call. Show me something.', 'I don\'t scare. Call.', 'Oh, I\'m staying.', 'Call. I\'ve been reading you all night.'],
+    raise: ['Raise. Keep up or get out.', 'I don\'t raise to be polite.', 'That\'s my pot. Pay to argue.', 'Raise. Did I stutter?', 'I waited for this. You walked into it.'],
+    bluff: ['Raise. Look me in the eye and call.', 'Go ahead. Test me.', 'I\'ve got it. You know I\'ve got it.', 'Fold now and keep your dignity.'],
+    allin: ['All in. Blink first.', 'Everything. Your move, sweetheart.', 'All in. I came here to end this.'],
+    win: ['As planned.', 'Thank you for your donation.', 'I told you to fold.', 'Stack them. By color. Now.', 'Too easy.'],
+    steal: ['All of you? Cowards.', 'Thought so.', 'Nobody? Good answer.'],
+    lose: ['Enjoy it. It\'s a loan.', 'Lucky. I\'ll remember that.', 'Once. You get that once.', 'Run it back. Right now.'],
+    reactRaise: ['{who} woke up and chose war.', '{amt}? Cute.', 'Careful, {who}. I\'m taking notes.', 'Big talk, {who}. Back it up.'],
+    reactFold: ['Run, {who}.', '{who} folded. Shocking no one.', 'Smart, {who}. For once.'],
+    board: ['That helps someone. Guess who.', 'I like it. You shouldn\'t.', 'Interesting. Very interesting.'],
+    scary: ['Scared? You should be.', 'Now it gets fun.'],
+    hurry: ['Today would be lovely.', 'I can hear you doubting yourself.', 'Tick. Tock.'],
+    poke: ['Touch the hair and lose the hand.', 'Yes, the piercing\'s new. Yes, it\'s fabulous.', 'Eyes on your cards.'],
+    out: ['This isn\'t over.', 'I want a rematch. Tonight.'],
+    humanOut: ['Good fight. Short, but good.', 'Come back when you\'re dangerous.'],
+    blinds: ['Blinds up. Good. Faster.'],
   },
 
   gretchen: {
@@ -96,37 +96,37 @@ export const LINES = {
 
 /** Little scenes between hands. Everyone in one must still be at the table. */
 export const BANTER = [
-  [['ashley', 'Rae, did that one hurt?'], ['rae', 'The tattoo or the last hand?']],
-  [['gretchen', 'Who wants banana bread?'], ['ashley', 'Is it raisin? I need to know the risk.']],
+  [['ashley', 'Rae, did that one hurt?'], ['rae', 'The tattoo or the last hand?'], ['ashley', 'Both, I hope.']],
+  [['gretchen', 'Who wants banana bread?'], ['ashley', 'If it\'s raisin, we\'re fighting.']],
   [['tara', 'I can hear the fridge thinking.'], ['rae', 'It\'s judging your last call.']],
   [['rae', 'Gretchen, do you ever fold?'], ['gretchen', 'Fold what, dear?']],
   [['ashley', 'Tara, what was your strategy there?'], ['tara', 'My what?']],
-  [['gretchen', 'Ashley, your hair is stunning tonight.'], ['ashley', 'Are you trying to put me on tilt?']],
+  [['gretchen', 'Ashley, your hair is stunning tonight.'], ['ashley', 'I know. Still taking your chips.']],
   [['rae', 'Winner picks the music.'], ['tara', 'Whale songs. Backwards.']],
   [['tara', 'Trade you a chip for a secret.'], ['gretchen', 'I\'ve been using salad tongs as a towel rack.']],
-  [['ashley', 'Did anyone lock the front door?'], ['rae', 'Nobody leaves till I\'m up five hundred.']],
+  [['rae', 'Nobody leaves till I\'m up five hundred.'], ['ashley', 'Then get comfortable. Forever.']],
   [['gretchen', 'I dreamt about a royal flush!'], ['tara', 'I was there. You folded it.']],
-  [['rae', 'Somebody\'s got a tell, and I\'m not saying who.'], ['ashley', 'It\'s me. It\'s me, isn\'t it?']],
-  [['tara', 'If I win, I\'m buying a boat.'], ['ashley', 'You live nowhere near water.'], ['tara', 'Not yet.']],
+  [['rae', 'Somebody\'s got a tell, and I\'m not saying who.'], ['ashley', 'Say it\'s me. I dare you.']],
+  [['tara', 'If I win, I\'m buying a boat.'], ['ashley', 'With what money? Mine\'s staying here.'], ['tara', 'Not yet.']],
   [['gretchen', 'My first husband lost this table in a card game.'], ['rae', 'Then how do you still have it?'], ['gretchen', 'He lost it to me.']],
 ];
 
 const TAUNT_HUMAN = {
   humanRaise: {
     rae: ['Oh, you want to dance? Let\'s dance.', '{amt} from the quiet one! Hello!'],
-    ashley: ['You seemed so nice when we sat down.', '{amt}. Okay. I\'m rethinking everything.'],
+    ashley: ['You want this fight? {amt}? Fine.', 'Oh, you\'re brave now.'],
     gretchen: ['Look at you, being all brave!', 'That\'s the spirit, honey! {amt}!'],
     tara: ['Your aura just turned the color of money.', 'Ah. The lamp awakens.'],
   },
   humanFold: {
     rae: ['Bawk bawk.', 'Smart. Boring, but smart.'],
-    ashley: ['I support this decision.', 'Welcome to the folding club. We have tea.'],
+    ashley: ['That\'s what I thought.', 'Already scared? Good.'],
     gretchen: ['Next one\'s yours, dear.', 'Aw! I was rooting for you.'],
     tara: ['Your cards look sad now.', 'They were good cards. I read them from here.'],
   },
   humanWin: {
     rae: ['Beginner\'s luck. I\'m watching you.', 'Don\'t spend it all in one bluff.'],
-    ashley: ['Nicely done. I\'m only slightly furious.', 'Teach me. No, don\'t. I\'ll panic.'],
+    ashley: ['Respect. Now do it twice.', 'Fine. You\'ve got my attention.'],
     gretchen: ['Hooray for you! Now give it back.', 'Well done, sweetie! Drinks are on you.'],
     tara: ['The student becomes the slightly richer student.', 'I let the universe let you win.'],
   },
@@ -207,11 +207,11 @@ const EXTRAS = {
     starReact: ['Tara, I will fold YOU.', 'Just tell Tara something so we can play.', 'Pick one. Any sign. I am begging.'],
   },
   ashley: {
-    drink: ['A small one. A medium one. Fine, that one.', 'I\'m having water. This is not water.', 'Winner\'s drink. For my nerves.'],
-    tipsy: ['I\'m not drunk, I\'m statistically loose.', 'Did you know cards are just little paper?', 'I feel brave. Someone stop me.'],
-    nigel: ['Nigel is the only calm one here.', 'Is Nigel allowed on the counter? Is he?'],
-    loreReact: ['Why do you know so much about this?', 'I\'m writing this down and I don\'t know why.', 'Please can we just play cards.'],
-    starReact: ['Just say Libra. It\'s the safest one.', 'Oh no, Tara\'s doing the voice.'],
+    drink: ['To victory. Mine.', 'One sip. I stay sharp.', 'Winner drinks. Watch and learn.'],
+    tipsy: ['I could fight this table. And win.', 'I\'m not drunk, I\'m FEARLESS.', 'Who said that? Say it again.'],
+    nigel: ['Nigel respects me. As he should.', 'Even Nigel knows who\'s winning.'],
+    loreReact: ['Gretchen. Cards. Now.', 'I\'m the alpha. There\'s no discussion.', 'Is this a stall? It\'s a stall.'],
+    starReact: ['Scorpio. Problem?', 'Tara, deal with your charts later.'],
   },
   gretchen: {
     drink: ['Ooh, a winner\'s tipple!', 'Just a splash, dear. Keep splashing.', 'To my own good fortune!'],
@@ -240,7 +240,7 @@ export const LORE = [
   'Omegas build nests: pillows, blankets, a jumper stolen from someone they like.',
   'Scent blockers are for people who\'d rather their feelings didn\'t fill the lift.',
   'A pack is a chosen family. Like us, but with more growling and better communication.',
-  'Alphas have an "Alpha voice" that makes people listen. Ashley has one. It\'s a squeak.',
+  'Alphas have an "Alpha voice" that makes people listen. Ashley\'s could stop traffic.',
   'A bond mark means a pair can sense each other\'s moods. I\'d hate that at poker.',
   'Some stories have secret Omegas posing as Betas. Terribly dramatic. I adore it.',
   'It all grew out of fan fiction. Writers kept borrowing each other\'s rules. Community!',
@@ -298,7 +298,7 @@ LINES.tony = {
 
 const PUB_LINES = {
   rae: ['Who racked these chips? Me. I did.', 'Mrs. Murphy knows my order. It\'s trouble.', 'Loser feeds the jukebox.'],
-  ashley: ['Is this pool table level? It feels unfair.', 'The floor is sticky and I\'m choosing not to think.', 'Did anyone else see the size of that dartboard?'],
+  ashley: ['I own this pool table now.', 'Loser gets the next round. So, not me.', 'Darts after. I don\'t miss those either.'],
   gretchen: ['A pub! I wore my drinking earrings.', 'Mrs. Murphy does a lovely stew.', 'I was a darts champion, you know. Once.'],
   tara: ['This pub was built on a ley line.', 'The eight ball told me to raise.', 'Mrs. Murphy is a Sagittarius. I checked.'],
 };
@@ -306,41 +306,41 @@ for (const [id, lines] of Object.entries(PUB_LINES)) LINES[id].pub = lines;
 
 BANTER.push(
   [['tony', 'This is my favorite night of the week!'], ['rae', 'You said that yesterday.'], ['tony', 'And I meant it!']],
-  [['ashley', 'Tony, how are you never nervous?'], ['tony', 'I believe in you, so I\'m busy.']],
+  [['ashley', 'Tony, stop being nice. It\'s war.'], ['tony', 'I believe in you, so I\'m busy.']],
   [['gretchen', 'Lovely ponytail, Tony.'], ['tony', 'Lovely everything, Gretchen!']],
   [['tara', 'Tony. Your sign.'], ['tony', 'Whichever one gets a hug!']],
   [['rae', 'Tony, I\'m taking all your chips.'], ['tony', 'What a goal! I support you.']],
 );
 
 LINES.seamus = {
-  deal: ['Right, my deal. Gather round.', 'Shuffled like me uncle taught me.'],
-  fold: ['Ah, I\'ll leave it.', 'Folding. There\'s a story in that.'],
-  check: ['Check. Where was I?', 'Check, grand.'],
-  call: ['Call. Go on, surprise me.', 'Sure I\'ll have a look.'],
-  raise: ['Raise! Don\'t make that face.', 'Up it goes, lads and lasses.'],
-  bluff: ['I\'m telling you, it\'s a beauty.', 'Would a man with curls like these lie?'],
-  allin: ['The whole lot. Tell me mother.', 'All in, God help me.'],
-  win: ['Ha! Get in!', 'I\'ll tell this one for years.'],
-  steal: ['Not one taker? Grand.', 'You\'ll never know.'],
-  lose: ['Ah, that\'s cruel.', 'Fair play. Horrible, but fair.'],
-  reactRaise: ['{who} is feeling brave!', '{amt}? Mother of God.'],
-  reactFold: ['Run along, {who}.', '{who} knows when to leave.'],
-  board: ['Would you look at that.', 'Now it\'s a story.'],
-  scary: ['Somebody\'s holding a monster.', 'I don\'t like that one bit.'],
-  hurry: ['I\'ve heard shorter wakes.', 'Take your time. I\'ve a long story.'],
-  poke: ['Mind the curls.', 'Did I tell you about the goat?'],
-  out: ['I\'m out. Who\'s buying?', 'That\'s me done.'],
-  humanOut: ['Ah, hard luck. Sit with me.', 'You\'ll get them next time.'],
-  blinds: ['Blinds up. Grand so.'],
-  humanRaise: ['{amt}! Steady on.', 'Look at you, all confidence.'],
-  humanFold: ['Wise enough.', 'Ah, live a little.'],
-  humanWin: ['Fair play to you!', 'Well, aren\'t you something.'],
-  drink: ['Sláinte!', 'To absent chips.'],
-  tipsy: ['I love every one of you.', 'Did I tell you about the goat? Twice?'],
-  nigel: ['Hello, Nigel, you handsome lad.'],
-  loreReact: ['I\'ll pretend I never heard that.', 'Is this on the exam?'],
-  starReact: ['Born on a Tuesday, is that a sign?'],
-  pub: ['Now this is a proper pub.', 'Me and this pool table have history.'],
+  deal: ['My deal. The night is dark and full of cards.', 'Right, gather round, lords and ladies.', 'Shuffled like me uncle. A true maester.'],
+  fold: ['I bend the knee.', 'Folding. I\'ve seen how weddings go.', 'Take it. I\'m off to the Wall.'],
+  check: ['Check. I hold the door.', 'Check. Waiting, like for that last book.', 'Check, grand.'],
+  call: ['Call. A Seamus always pays his debts.', 'Call. I know nothing, so why not?', 'I\'ll ride with you to the end. Call.'],
+  raise: ['Raise! Dracarys!', 'I\'m claiming the Iron Throne. Raise.', 'Up it goes, like a dragon over King\'s Landing.'],
+  bluff: ['I\'ve three dragons under here. Honest.', 'Would a Lord of Winterfell lie to you?', 'This hand\'s Valyrian steel, so it is.'],
+  allin: ['All in! For the North!', 'Me whole kingdom. Tell Westeros I tried.', 'All in. Release the dragons!'],
+  win: ['The North remembers! And so will you.', 'King of the Seven Kingdoms! And the kitchen.', 'Better ending than season eight!'],
+  steal: ['No army? Then the castle\'s mine.', 'You all fled faster than a wildling.'],
+  lose: ['Shame. Shame. Shame.', 'A Red Wedding, that was.', 'Worse than season eight, that.'],
+  reactRaise: ['{who} is after the throne!', '{amt}? A Lannister sum, that.'],
+  reactFold: ['{who} has taken the black.', '{who} fled beyond the Wall.'],
+  board: ['I drink and I read the board.', 'Winter\'s comin\'. Or a flush.'],
+  scary: ['That\'s a White Walker of a board.', 'Something wicked north of the Wall.'],
+  hurry: ['I\'ve waited shorter for George\'s next book.', 'Take your time. Winter has.'],
+  poke: ['Unhand the King in the North.', 'Did I tell you me goat could\'ve been a dragon?'],
+  out: ['My watch has ended.', 'Off to the Wall with me.'],
+  humanOut: ['Ah. In this game you win or you go home.', 'A fine knight fell today.'],
+  blinds: ['Blinds up. Winter is comin\'.'],
+  humanRaise: ['{amt}! Who made you Mother of Dragons?', 'A bold claim to the throne!'],
+  humanFold: ['Bent the knee early, eh?', 'Hodor would\'ve played that one.'],
+  humanWin: ['Arise, champion of the realm!', 'Fair play, Your Grace.'],
+  drink: ['I drink and I know things!', 'To the realm! Sláinte!'],
+  tipsy: ['I love ye all more than dragons.', 'Am I the three-eyed raven? I see two of you.'],
+  nigel: ['Nigel\'s the direwolf of this house.'],
+  loreReact: ['Gretchen, you\'re a maester of this.', 'Is this older than Targaryen history?'],
+  starReact: ['Born under the sign of the dragon.'],
+  pub: ['A tavern worthy of King\'s Landing.', 'Me and this pool table held the Wall once.'],
 };
 
 LINES.austin = {
@@ -534,7 +534,7 @@ LINES.leslie = {
 };
 
 BANTER.push(
-  [['leslie', 'Ashley, I have NEVER been this stressed.'], ['ashley', 'It\'s the first hand.'], ['leslie', 'AND?!']],
+  [['leslie', 'Ashley, I have NEVER been this stressed.'], ['ashley', 'Breathe, Leslie. Then fold.'], ['leslie', 'AND?!']],
   [['rae', 'Leslie. Indoor voice.'], ['leslie', 'This IS my indoor voice!']],
   [['gretchen', 'Leslie, would you like some tea?'], ['leslie', 'I would DIE for some tea!']],
 );
@@ -572,6 +572,48 @@ BANTER.push(
   [['sian', 'Mum likes me better.'], ['tara', 'The stars disagree.'], ['sian', 'The stars weren\'t at Christmas.']],
   [['tara', 'You never call me.'], ['sian', 'You answer in horoscopes!'], ['tara', 'Very Scorpio of you.']],
   [['matt', 'Can you two not do this tonight?'], ['sian', 'Stay out of it.'], ['tara', 'Yeah, Matt. Stay out of it.']],
+);
+
+// ---------- roommates ----------
+
+// Lines that name a housemate are only spoken when that housemate is at the table.
+LINES.leslie.deal.push('Roomies! Ashley! Seamus! WATCH ME!');
+LINES.leslie.win.push('Seamus, I can make rent! Ashley, look!');
+LINES.leslie.lose.push('Ashley, avenge me! Seamus, hold my purse!');
+LINES.ashley.win.push('Leslie, Seamus: you two are on dishes.');
+LINES.ashley.hurry.push('Leslie takes less time in our bathroom.');
+LINES.seamus.lose.push('Don\'t tell Leslie. She\'ll cry for me.');
+LINES.seamus.deal.push('House rules, Ashley. No beheadings.');
+LINES.tara.win.push('Rae, Gretchen, the flat foretold this.');
+LINES.rae.win.push('Tara, Gretchen: I\'m picking the thermostat.');
+LINES.gretchen.win.push('Roomies, pancakes are on me tomorrow!');
+
+Object.assign(KIN, {
+  'leslie>ashley': { raise: ['That\'s my ROOMMATE! Terrifying!', 'Ashley, you still owe me for the wifi!'], fold: ['ASHLEY folded?! Are you sick?!', 'Who are you and where\'s my roomie?'] },
+  'leslie>seamus': { raise: ['Seamus! That\'s the RENT!', 'Look at my roommate, being a KING!'], fold: ['Seamus, fight for your throne!', 'You give up like you give up on dishes!'] },
+  'ashley>leslie': { raise: ['Leslie, you do this with my clothes too.', 'Calm down, roomie. I can read you.'], fold: ['Quiet at last.', 'Finally, Leslie. Some peace.'] },
+  'ashley>seamus': { raise: ['Seamus, you still owe me for groceries.', 'Big words from the man who fears our oven.'], fold: ['Bend that knee, roomie.', 'Go on, take out the bins while you\'re free.'] },
+  'seamus>leslie': { raise: ['Our Leslie has woken the dragons!', 'Easy, Khaleesi. We share these walls.'], fold: ['A quiet Leslie? Winter truly is comin\'.', 'Never seen ye leave a party early.'] },
+  'seamus>ashley': { raise: ['Run. I live with her. Run.', 'Ashley\'s gone full Cersei.'], fold: ['Even the queen retreats!', 'Mark the calendar. Ashley backed down.'] },
+  'tara>rae': { raise: ['Roomie, your moon sign says no.', 'Is this about the bathroom schedule?'], fold: ['Rae folded. Check the flat for ghosts.', 'You fold laundry less than that.'] },
+  'tara>gretchen': { raise: ['Gretchen! You never raise at home.', 'My roommate has been possessed. Lovely.'], fold: ['Go run yourself a bath, then.', 'The banana bread needs you anyway.'] },
+  'rae>tara': { raise: ['You can\'t even raise the blinds at home.', 'Bold, for someone who owes me rent.'], fold: ['Fold the laundry next, roomie.', 'Did the spoon tell you to?'] },
+  'rae>gretchen': { raise: ['Gretchen! Who taught you that? Me?', 'Roomie\'s got teeth tonight.'], fold: ['Go on, go check the oven.', 'You always fold. Except fitted sheets.'] },
+  'gretchen>tara': { raise: ['Tara, dear, that\'s your share of the rent!', 'Ooh, my roomie\'s feeling cosmic!'], fold: ['Never mind, love. There\'s soup at home.', 'Saving yourself for chores, dear?'] },
+  'gretchen>rae': { raise: ['Rae, is that the electric bill money?', 'She practises that face in our hallway.'], fold: ['Come sit, roomie. Have a biscuit.', 'Oh, Rae. I\'ll do your dishes tonight.'] },
+});
+
+BANTER.push(
+  [['leslie', 'Who ate my leftovers?!'], ['seamus', 'A man has no name. Or leftovers.'], ['ashley', 'It was Seamus. It\'s always Seamus.']],
+  [['ashley', 'Rent\'s due Friday. Both of you.'], ['seamus', 'The Iron Bank can wait.'], ['ashley', 'The Iron Bank is me.']],
+  [['leslie', 'I redecorated the living room!'], ['ashley', 'You did WHAT.']],
+  [['seamus', 'Movie night tomorrow? Dragons.'], ['leslie', 'AGAIN?! I mean YES!']],
+  [['leslie', 'Seamus, you snore like a dragon!'], ['seamus', 'Highest compliment in this house.']],
+  [['rae', 'Who keeps moving the thermostat?'], ['gretchen', 'I was chilly, dear.'], ['tara', 'Mercury was chilly.']],
+  [['tara', 'I saged the bathroom.'], ['rae', 'So THAT set off the alarm.']],
+  [['gretchen', 'I made soup for the house.'], ['tara', 'I put a crystal in it.'], ['rae', 'Ordering pizza.']],
+  [['rae', 'Tara, your plants are on my bed.'], ['tara', 'They asked to be.']],
+  [['gretchen', 'Chore chart says it\'s your turn, Rae.'], ['rae', 'Winner of this hand skips it.']],
 );
 
 // Things anyone might say about where they are.
