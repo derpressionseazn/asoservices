@@ -7,6 +7,9 @@ export const NAME_MAX = 14;
 
 export const cleanName = (name) => String(name ?? '').replace(/[^\p{L}\p{N} .'_-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, NAME_MAX).trim();
 
+/** The daily leaderboard's date. A new day starts at midnight in Chicago. */
+export const dayOf = (now = Date.now()) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
+
 export function formatTime(ms) {
   const total = Math.max(0, Math.floor(ms / 1000));
   const pad = (n) => String(n).padStart(2, '0');

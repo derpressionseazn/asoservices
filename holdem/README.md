@@ -119,6 +119,12 @@ blinds ×3, then 15,000 against 7,500s (×9), then 45,000 against 22,500s (×27)
 to the same scale, so they look the same size at every table. Your chip count is saved with the run and shown on the
 resume button. Runs saved before this change carry on with 1,000 each.
 
+**Today's chips** ranks what each name has won today: the amount each winning hand adds to your stack, at any
+table. It resets at midnight Chicago time. The total is reported by the player's phone, so treat it as friendly
+competition. Entries are in the table `chips`.
+
+Tony always sits at Mrs. Murphy's (unless you pick four opponents without him) and elsewhere only if picked.
+
 The leaderboard is `../worker/` (a Cloudflare Worker with a SQLite Durable Object, set up by `../wrangler.jsonc`).
 Run it locally from the repository root with `npx wrangler dev`. It checks that a time is plausible, but the game
 runs in the player's browser, so a determined person can cheat. To delete an entry: Cloudflare dashboard >

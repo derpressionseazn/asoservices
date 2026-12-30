@@ -7,8 +7,9 @@ import { LEVELS, awayWords } from './levels.js';
 import { chooseStyle, pickTell } from './ai/style.js';
 import { decide } from './ai/decide.js';
 import { Script, betLine, isScary, LORE, KIN, STAR_SIGN, VENUE_LINES, starTier } from './ai/dialogue.js';
-import { STAGES, HANDS_PER_LEVEL, cleanName, formatTime, newRun, createClock, checkpoint, restore, loadRun, saveRun, seatTable, carryOut } from './tournament.js';
-import { startRanked, submitTime, topTimes } from './board.js';
+import { STAGES, HANDS_PER_LEVEL, cleanName, formatTime, newRun, createClock, checkpoint, restore, loadRun, saveRun, seatTable, carryOut, dayOf } from './tournament.js';
+import { startRanked, submitTime, topTimes, submitChips, topChips } from './board.js';
+import { loadDaily, addWin } from './daily.js';
 import { addDrink, drunkness, drunkLabel, slur, hazyHint } from './ai/drinks.js';
 import { TableScene } from './scene/scene.js';
 import { UI } from './ui.js';
@@ -557,6 +558,7 @@ async function play() {
     ui.toast('');
     ui.status('Shuffling…');
     if (tour && !document.hidden) clock.start();
+    handStack = game.players[HUMAN].stack;
     const dealt = game.startHand();
     record();
     await animate(dealt, token);
@@ -605,11 +607,37 @@ function saveProgress() {
   saveRun(storage, tour);
 }
 
+// ---------- today's chips ----------
+
+let handStack = null; // yours before the blinds, while a hand is on
+let daily = loadDaily(storage, dayOf());
+const myName = () => cleanName($('name').value);
+
+/** Counts what a finished hand put on top of the stack you started it with. */
+function tallyWin() {
+  if (game.street !== 'idle' || handStack === null) return;
+  const gain = game.players[HUMAN].stack - handStack;
+  handStack = null;
+  if (gain <= 0) return;
+  const day = dayOf();
+  if (daily.day !== day) daily = loadDaily(storage, day, () => daily.player);
+  daily = addWin(storage, daily, gain);
+  sendDaily();
+}
+
+/** Puts today's total on the board, once there is a name to put it under. */
+function sendDaily() {
+  const name = myName();
+  if (!name || daily.day !== dayOf() || !daily.chips) return null;
+  return submitChips({ player: daily.player, name, chips: daily.chips, day: daily.day });
+}
+
 /**
  * Called the moment the engine moves, before any animation, so that a reload
  * can't take a result back.
  */
 function record() {
+  tallyWin();
   if (!tour) return;
   tour.table ??= seatTable(tour, cast.map((p) => p.id));
   checkpoint(tour.table, game);
@@ -668,24 +696,46 @@ async function sendTime(entry) {
   return { board: result.board, mine: result.name, note: `${formatTime(entry.ms)} puts you at #${result.rank}.` };
 }
 
-async function openBoard(result = null) {
+let boardAsked = 0; // so that a slow answer can't land on the other tab
+
+async function openBoard(result = null, tab = result || pending() ? 'times' : 'chips') {
+  const asked = ++boardAsked;
   const list = $('board-list');
   const note = $('board-note');
   $('board').hidden = false;
+  $('board-join').hidden = true;
+  for (const id of ['chips', 'times']) $(`board-${id}`).setAttribute('aria-pressed', String(id === tab));
   list.replaceChildren();
   note.textContent = 'Loading…';
-  const unsent = !result && pending();
-  if (unsent) result = await sendTime(unsent);
-  const rows = result?.board ?? (await topTimes())?.board;
-  note.textContent = result?.note ?? (!rows ? 'The leaderboard can’t be reached right now.' : rows.length ? 'Best time per name, all four tables.' : 'No times yet. Be the first.');
+  let rows;
+  let mine;
+  if (tab === 'times') {
+    const unsent = !result && pending();
+    if (unsent) result = await sendTime(unsent);
+    rows = result?.board ?? (await topTimes())?.board;
+    mine = result?.mine;
+    if (asked !== boardAsked) return;
+    note.textContent = result?.note ?? (!rows ? 'The leaderboard can’t be reached right now.' : rows.length ? 'Best time per name, all four tables.' : 'No times yet. Be the first.');
+  } else {
+    if (daily.day !== dayOf()) daily = loadDaily(storage, dayOf(), () => daily.player);
+    const sent = await sendDaily();
+    rows = sent?.board ?? (await topChips())?.board;
+    mine = sent?.name;
+    if (asked !== boardAsked) return;
+    const yours = daily.chips ? `You’ve won ${chips(daily.chips)} today.` : 'Win a hand to get on the board.';
+    note.textContent = !rows ? 'The leaderboard can’t be reached right now.'
+      : sent?.error ? sent.error
+        : `Chips won today. Resets at midnight Chicago time. ${yours}`;
+    $('board-join').hidden = Boolean(myName()) && !sent?.error;
+  }
   for (const row of rows ?? []) {
     const item = document.createElement('li');
-    item.classList.toggle('mine', row.name === result?.mine);
+    item.classList.toggle('mine', row.name === mine);
     const who = document.createElement('b');
     who.textContent = row.name;
-    const time = document.createElement('span');
-    time.textContent = formatTime(row.ms);
-    item.append(who, time);
+    const score = document.createElement('span');
+    score.textContent = tab === 'times' ? formatTime(row.ms) : chips(row.chips);
+    item.append(who, score);
     list.append(item);
   }
 }
@@ -967,6 +1017,16 @@ $('abandon-btn').addEventListener('click', () => {
   openIntro();
 });
 $('board-btn').addEventListener('click', () => openBoard());
+$('board-chips').addEventListener('click', () => openBoard(null, 'chips'));
+$('board-times').addEventListener('click', () => openBoard(null, 'times'));
+$('board-join').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const name = cleanName($('board-name').value);
+  if (!name) return;
+  $('name').value = name;
+  try { storage.setItem(NAME_KEY, name); } catch { /* blocked */ }
+  openBoard(null, 'chips');
+});
 $('board-close').addEventListener('click', () => { $('board').hidden = true; });
 showTournamentButtons();
 ui.status('Ready when you are');

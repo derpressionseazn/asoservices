@@ -324,6 +324,9 @@ button:disabled { opacity: 0.45; cursor: default; }
 #board-list li { display: flex; gap: 8px; padding: 6px 8px; font-weight: 700; border-bottom: 1px solid #2b1d4222; counter-increment: place; }
 #board-list li::before { content: counter(place) "."; min-width: 2.2em; }
 #board-list b { flex: 1; }
+#board-join { flex: none; display: flex; gap: 8px; }
+#board-join[hidden] { display: none; }
+#board-join .btn { flex: none; width: auto; padding-inline: 18px; }
 #board-list li.mine { background: #fff3a6; border-radius: 8px; }
 .info { flex: 1; min-width: 0; }
 #clock { font-size: 13px; font-weight: 800; color: #fff; text-shadow: 0 1px 0 var(--ink); font-variant-numeric: tabular-nums; }
