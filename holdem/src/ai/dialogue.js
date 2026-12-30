@@ -502,6 +502,43 @@ LINES.sian = {
   pub: ['This pub owes me a darts rematch.'],
 };
 
+LINES.leslie = {
+  deal: ['MY deal! Everybody look at me!', 'I\'m dealing, and I\'m dealing FABULOUS.', 'Drumroll, please! No? I\'ll do it myself.'],
+  fold: ['I fold! I am DEVASTATED!', 'Goodbye, cards. I loved you so much.', 'I cannot. I literally cannot.'],
+  check: ['CHECK! With feeling!', 'Check! Was that dramatic enough?', 'Checking. The suspense is KILLING me.'],
+  call: ['CALL! Oh my God, I can\'t look!', 'I\'m calling! Somebody hold me!', 'Yes! YES! A thousand times, call!'],
+  raise: ['RAISE! Did everyone see that?!', 'Up, up, UP! I am unstoppable!', 'I\'m raising and I\'m not sorry!'],
+  bluff: ['This is the BEST hand of my LIFE!', 'Honey, I am SHAKING. It\'s that good.', 'You do NOT want to see these cards!'],
+  allin: ['ALL IN! Tell my story!', 'EVERYTHING! I feel so ALIVE!', 'All of it! Somebody start filming!'],
+  win: ['I WON! I\'m crying! Real tears!', 'QUEEN OF THE TABLE! Bow!', 'I would like to thank ME.'],
+  steal: ['Too scared? Of little old me?!', 'Nobody?! The POWER I have!'],
+  lose: ['Betrayed! By a PIECE OF CARDBOARD!', 'I\'m fine. I\'M SO FINE.', 'This is the worst day of my whole week!'],
+  reactRaise: ['{who}! The AUDACITY!', '{amt}?! I need to sit down. I AM sitting!', 'Oh, {who} chose VIOLENCE.'],
+  reactFold: ['{who}, noooo! Don\'t leave me!', '{who} folded! The drama of it!'],
+  board: ['SHUT UP. Look at that card!', 'I gasped. Did you hear me gasp?', 'Stop it. STOP IT.'],
+  scary: ['Oh no. Oh NO. Oh no no no.', 'I can\'t breathe! It\'s so tense!'],
+  hurry: ['I am AGING over here!', 'Decide! I have FEELINGS!'],
+  poke: ['Watch the highlights, babe!', 'Yes, I am THIS much all the time.', 'You poked me! I\'m telling everyone!'],
+  out: ['I\'m out! I\'ll never recover!', 'Remember me as I was. Gorgeous.'],
+  humanOut: ['No! My favorite person! GONE!', 'Come here, I\'m hugging you too hard.'],
+  blinds: ['Blinds are UP! Everybody panic!'],
+  humanRaise: ['{amt}?! Who ARE you?!', 'Oh, you want the SMOKE!'],
+  humanFold: ['Folding?! Where is your PASSION?', 'You\'re leaving me here ALONE?'],
+  humanWin: ['ICONIC! I\'m obsessed with you!', 'I\'m furious! And so proud!'],
+  drink: ['CHEERS! To me! And fine, to you!', 'A toast! I prepared a speech!'],
+  tipsy: ['I love you. No, listen. I LOVE you.', 'This room is spinning FOR ME.'],
+  nigel: ['NIGEL! My baby! My whole heart!'],
+  loreReact: ['Omega? I am obviously the MAIN character.'],
+  starReact: ['Guess! GUESS! It\'s the loud one!'],
+  pub: ['Mrs. Murphy! Your QUEEN has arrived!', 'Somebody put my song on the jukebox!'],
+};
+
+BANTER.push(
+  [['leslie', 'Ashley, I have NEVER been this stressed.'], ['ashley', 'It\'s the first hand.'], ['leslie', 'AND?!']],
+  [['rae', 'Leslie. Indoor voice.'], ['leslie', 'This IS my indoor voice!']],
+  [['gretchen', 'Leslie, would you like some tea?'], ['leslie', 'I would DIE for some tea!']],
+);
+
 // ---------- the family ----------
 
 // What a spouse or sister says when the other one bets big or folds.

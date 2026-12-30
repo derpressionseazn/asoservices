@@ -25,6 +25,32 @@ function curls(count, radius, size, lowest) {
 }
 
 const HAIR = {
+  /** Big, bouncy brown waves streaked with blonde. */
+  leslie: () => {
+    const wave = (s, x, z, r, phase, drop) => {
+      const pts = [[s * 0.05, 0.48, 0.08], [s * (x - 0.08), 0.32, z + 0.06]];
+      for (let i = 0; i < 5; i++) {
+        pts.push([s * (x + 0.1 * Math.sin(i * 2.1 + phase)), 0.08 - (i * drop) / 4, z + 0.06 * Math.cos(i * 2.1 + phase)]);
+      }
+      return lock(pts, r, r * 0.6);
+    };
+    return {
+      base: [
+        hairCap(0.515, 1.5),
+        ball(0.5, [0, -0.04, -0.17], [1.14, 1.12, 0.8]),
+        ball(0.3, [0, 0.42, -0.06], [1.3, 0.8, 1]), // volume on top
+        ...mirror((s) => [wave(s, 0.5, 0.14, 0.14, 0, 0.82), wave(s, 0.6, 0, 0.16, 1.4, 0.88), wave(s, 0.48, -0.13, 0.17, 2.6, 0.95)]),
+        lock([[0.06, 0.53, 0.14], [-0.16, 0.48, 0.34], [-0.36, 0.28, 0.33], [-0.47, 0.02, 0.24]], 0.11, 0.05),
+      ],
+      // The highlights: ribbons of blonde over the top and down the waves.
+      shine: [
+        ...mirror((s) => [wave(s, 0.52, 0.245, 0.05, 0.2, 0.74), wave(s, 0.66, 0.1, 0.055, 1.4, 0.82), wave(s, 0.71, -0.02, 0.04, 1.9, 0.78)]),
+        lock([[0.08, 0.54, 0.19], [-0.14, 0.49, 0.4], [-0.33, 0.31, 0.41], [-0.43, 0.1, 0.34]], 0.045, 0.02),
+        lock([[0.08, 0.54, 0.19], [0.25, 0.48, 0.35], [0.41, 0.28, 0.33], [0.49, 0.05, 0.26]], 0.045, 0.02),
+      ],
+    };
+  },
+
   /** Short, neat and dark brown, with a full beard. */
   matt: () => ({
     base: [
@@ -248,8 +274,8 @@ function buildArms(p, rig) {
     });
     const thumb = new THREE.CapsuleGeometry(0.024, 0.06, 3, 6).rotateZ(-s * 0.6).translate(-s * 0.1, -0.47, 0.02);
     elbow.add(fore, new THREE.Mesh(merge([ball(0.088, [0, -0.46, 0], [1, 1.05, 0.65]), ...fingers, thumb]), skin));
-    if (p.id === 'tara' || p.id === 'ashley') { // bracelet
-      const band = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.016, 6, 18), toon(p.id === 'tara' ? GOLD : 0xdfe4ea));
+    if (p.id === 'tara' || p.id === 'ashley' || p.id === 'leslie') { // bracelet
+      const band = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.016, 6, 18), toon(p.id === 'ashley' ? 0xdfe4ea : GOLD));
       band.rotation.x = Math.PI / 2;
       band.position.y = -0.38;
       elbow.add(band);
@@ -273,7 +299,7 @@ function buildBody(p, rig) {
   rig.add(torso, neck);
 
   // Skin above the neckline, so clothes read as clothes.
-  const cut = { rae: 0.52, tara: 0.42, ashley: 0.3, gretchen: 0.3, tony: 0.34, seamus: 0.3, austin: 0.34, brandon: 0.36, timothee: 0.26, matt: 0.34, sian: 0.36 }[p.id];
+  const cut = { rae: 0.52, tara: 0.42, ashley: 0.3, gretchen: 0.3, tony: 0.34, seamus: 0.3, austin: 0.34, brandon: 0.36, timothee: 0.26, matt: 0.34, sian: 0.36, leslie: 0.46 }[p.id];
   const chest = new THREE.Mesh(ball(0.26, [0, 0.42, 0.085], [cut * 2, 0.8, 0.8]), skin);
   rig.add(chest);
 
@@ -361,6 +387,14 @@ function buildHead(p) {
         new THREE.Mesh(merge([ball(0.028, [0, 0, 0]), ball(0.017, [0, -0.06, 0]), ball(0.017, [0, -0.105, 0]), new THREE.TorusGeometry(0.058, 0.014, 6, 18).translate(0, -0.18, 0)]), toon(GOLD)),
         new THREE.Mesh(ball(0.046, [0, -0.3, 0], [0.85, 1.4, 0.85]), toon(0x1f9e92)),
       );
+      skull.add(g);
+      earrings.push(g);
+    }
+  } else if (p.id === 'leslie') { // big gold hoops
+    for (const s of [-1, 1]) {
+      const g = new THREE.Group();
+      g.position.set(s * 0.56, -0.12, 0.2);
+      g.add(new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.022, 8, 28).rotateY(s * 0.35).translate(0, -0.13, 0), toon(GOLD)));
       skull.add(g);
       earrings.push(g);
     }
