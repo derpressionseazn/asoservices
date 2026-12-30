@@ -62,3 +62,63 @@ test('the board ranks each name once and refuses bad entries', () => {
   assert.equal(run('6', 'Liar', 600_000, 200_000).status, 422);
   assert.equal(board.finish(sql, { runId: 'nope', name: 'Sam', ms: 600_000, now: 1 }).status, 404);
 });
+
+test('the kitchen starts everyone even', () => {
+  const run = t.newRun('Sam', null);
+  const table = t.seatTable(run, ['a', 'b', 'c', 'd']);
+  assert.deepEqual(table.stacks, [1000, 1000, 1000, 1000, 1000]);
+  assert.equal(table.scale, 1);
+});
+
+test('chips you win carry to the next table, with the stakes and blinds raised to match', () => {
+  const run = t.newRun('Sam', null);
+  const won = game();
+  won.players.forEach((p, i) => { p.stack = i === 0 ? 5000 : 0; p.out = i > 0; });
+  assert.equal(t.carryOut(run, won), 5000);
+  run.stage = 1;
+  const table = t.seatTable(run, ['a', 'b', 'c', 'd']);
+  assert.deepEqual(table.stacks, [5000, 2500, 2500, 2500, 2500]);
+  assert.equal(table.scale, 3);
+  const g = new Game({ players: players(), handsPerLevel: t.HANDS_PER_LEVEL, blindScale: table.scale });
+  assert.equal(t.restore(g, table), true);
+  assert.deepEqual(g.players.map((p) => p.stack), table.stacks);
+  assert.deepEqual(g.blinds, [30, 60]);
+  // Winning every table: 1000, then 5000, 15000 and 45000 into the casino.
+  run.chips = 15000; run.stage = 2;
+  assert.equal(t.seatTable(run, ['a', 'b', 'c', 'd']).scale, 9);
+  run.chips = 45000; run.stage = 3;
+  assert.deepEqual(t.seatTable(run, ['a', 'b', 'c', 'd']).stacks, [45000, 22500, 22500, 22500, 22500]);
+});
+
+test('a run saved before chips carried over plays on as it did', () => {
+  const { chips, ...old } = t.newRun('Sam', null);
+  const table = t.seatTable({ ...old, stage: 2 }, ['a', 'b', 'c', 'd']);
+  assert.deepEqual(table.stacks, [1000, 1000, 1000, 1000, 1000]);
+  assert.equal(table.scale, 1);
+});
+
+test('a bigger table conserves chips through a reload and to the end', () => {
+  let seed = 9;
+  const rng = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const run = { ...t.newRun('Sam', null), stage: 1, chips: 5000 };
+  const table = t.seatTable(run, ['a', 'b', 'c', 'd']);
+  let g = new Game({ players: players(), handsPerLevel: t.HANDS_PER_LEVEL, blindScale: table.scale, rng });
+  t.restore(g, table);
+  const total = 15000;
+  for (let hand = 0; !g.over && hand < 400; hand++) {
+    g.startHand();
+    while (g.actor !== null) {
+      const legal = g.legalActions();
+      const r = rng();
+      const move = r < 0.15 && legal.canRaise ? { type: 'raise', amount: legal.minRaiseTo }
+        : legal.canCheck ? { type: 'check' } : r < 0.6 ? { type: 'call' } : { type: 'fold' };
+      g.act(move);
+      t.checkpoint(table, g);
+    }
+    if (hand === 3) { // reload between hands
+      g = new Game({ players: players(), handsPerLevel: t.HANDS_PER_LEVEL, blindScale: table.scale, rng });
+      t.restore(g, table);
+    }
+    assert.equal(g.players.reduce((s, p) => s + p.stack, 0), total);
+  }
+});

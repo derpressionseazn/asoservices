@@ -14,11 +14,13 @@ export function disposePile(pile) {
 
 /**
  * Stacks of coloured cylinders, centred on the origin. The count is for looks:
- * more money means more chips; the exact value is shown in the HUD.
+ * more money means more chips; the exact value is shown in the HUD. `unit`
+ * shrinks big-stake tables to the same look as a 1000-chip one.
  */
-export function createPile(amount) {
+export function createPile(amount, unit = 1) {
   const group = new THREE.Group();
   if (amount <= 0) return group;
+  amount /= unit;
   let rest = Math.min(MAX_PER_COLUMN * 4, Math.max(1, Math.round(Math.sqrt(amount) / 1.8)));
   const tier = amount >= 1500 ? 2 : amount >= 400 ? 1 : 0;
   const used = [];
