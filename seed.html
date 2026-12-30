@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8"><title>seed</title>
+<p id="s">Pick one.</p>
+<button id="a">Kitchen nearly won</button>
+<button id="b">Old save at table 2</button>
+<button id="c">Clear</button>
+<pre id="v"></pre>
+<script>
+const K = 'holdem-tournament';
+const show = () => { document.getElementById('v').textContent = localStorage.getItem(K) ?? '(none)'; };
+const put = (run, label) => { localStorage.setItem(K, JSON.stringify(run)); document.getElementById('s').textContent = 'Saved: ' + label; show(); };
+document.getElementById('a').onclick = () => put({ v: 1, name: 'Tester', me: null, runId: null, stage: 0, elapsed: 60000, chips: 1000,
+  table: { cast: ['rae', 'ashley', 'gretchen', 'tara'], stacks: [4970, 30, 0, 0, 0], committed: 0, handNo: 6, dealer: 0, scale: 1, drinks: [0, 0, 0, 0, 0] } }, 'kitchen');
+document.getElementById('b').onclick = () => put({ v: 1, name: 'Oldie', me: null, runId: null, stage: 1, elapsed: 60000, table: null }, 'old');
+document.getElementById('c').onclick = () => { localStorage.removeItem(K); document.getElementById('s').textContent = 'Cleared'; show(); };
+show();
+</script>
