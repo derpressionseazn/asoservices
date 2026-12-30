@@ -16,3 +16,5 @@ async function call(path, body) {
 export const startRanked = () => call('start', {});
 export const submitTime = (entry) => call('finish', entry);
 export const topTimes = () => call('board');
+export const submitChips = (entry) => call('chips', entry);
+export const topChips = () => call('chips');

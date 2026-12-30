@@ -75,7 +75,7 @@
           <button id="casino-btn" type="button" class="btn red" disabled>Casino ♠</button>
         </div>
         <button id="howto-btn" type="button" class="btn grey small">How to play poker</button>
-        <button id="board-btn" type="button" class="btn blue small">Leaderboard ⏱</button>
+        <button id="board-btn" type="button" class="btn blue small">Leaderboard 🏆</button>
         <button id="tournament-btn" type="button" class="btn yellow" disabled>Loading…</button>
         <small id="parody">Brandon and Timothée are cartoon parodies. Not affiliated with or endorsed by anyone.</small>
       </div>
@@ -83,8 +83,16 @@
 
     <div id="board" class="sheet" hidden>
       <div class="card-box">
-        <h2>Times to beat</h2>
+        <h2>Leaderboard</h2>
+        <div class="tabs">
+          <button id="board-chips" type="button" aria-pressed="true">Today’s chips</button>
+          <button id="board-times" type="button" aria-pressed="false">Tournament times</button>
+        </div>
         <p id="board-note" aria-live="polite"></p>
+        <form id="board-join" hidden>
+          <input id="board-name" type="text" maxlength="14" placeholder="Your name" aria-label="Your name" autocomplete="nickname" enterkeyhint="done">
+          <button type="submit" class="btn green small">Join</button>
+        </form>
         <ol id="board-list"></ol>
         <button id="board-close" type="button" class="btn yellow">Close</button>
       </div>

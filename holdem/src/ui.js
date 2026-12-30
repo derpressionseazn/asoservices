@@ -4,6 +4,9 @@ import { SEATS, POT } from './scene/layout.js';
 
 const $ = (id) => document.getElementById(id);
 
+/** How much longer than the base time a chat bubble stays up. */
+const LINGER_MS = 2000;
+
 export class UI {
   constructor(scene, { onPlateTap }) {
     this.scene = scene;
@@ -127,7 +130,7 @@ export class UI {
     const shift = point.x - parseFloat(el.style.left);
     el.style.setProperty('--tail', `${Math.max(16 - half, Math.min(half - 16, shift))}px`);
     if (!tell) this.seats[seat].bubble = el;
-    setTimeout(() => el.remove(), ms);
+    setTimeout(() => el.remove(), tell ? ms : ms + LINGER_MS);
   }
 
   /** A short-lived bubble at any point on the table view. */
@@ -137,7 +140,7 @@ export class UI {
     el.textContent = text;
     this.hud.append(el);
     this.place(el, { x: point.x, y: Math.max(40, point.y) }, el.offsetWidth / 2);
-    setTimeout(() => el.remove(), 1600);
+    setTimeout(() => el.remove(), 1600 + LINGER_MS);
   }
 
   clearBubbles() {

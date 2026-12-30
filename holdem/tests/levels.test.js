@@ -35,6 +35,21 @@ test('outside the apartment anyone but you can turn up', () => {
   }
 });
 
+test('Tony is always at Murphy’s, and elsewhere only if picked', () => {
+  for (const id of Object.keys(LEVELS)) {
+    for (const me of PLAYERS.filter((p) => p !== 'tony')) {
+      for (let i = 0; i < 100; i++) {
+        const tony = (chosen) => LEVELS[id].cast(seeded(i * 13 + 3), me, chosen).some((p) => p.id === 'tony');
+        assert.equal(tony([]), id === 'pub', `${id} ${me}`);
+        assert.equal(tony(['gretchen']), id === 'pub', `${id} ${me}`);
+        assert.ok(tony(['tony']));
+      }
+    }
+  }
+  const full = LEVELS.pub.cast(seeded(1), null, ['rae', 'matt', 'sian', 'tara']);
+  assert.ok(!full.some((p) => p.id === 'tony'));
+});
+
 test('everyone present still has lines, and nobody mentions who is away', () => {
   for (const id of Object.keys(LEVELS)) {
     for (const cast of casts(id)) {

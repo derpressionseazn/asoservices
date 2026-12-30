@@ -25,6 +25,14 @@ export class Leaderboard extends DurableObject {
   top() {
     return board.top(this.sql);
   }
+
+  winChips(entry) {
+    return board.winChips(this.sql, { ...entry, now: Date.now() });
+  }
+
+  topChips() {
+    return board.topChips(this.sql, Date.now());
+  }
 }
 
 /** Enough to rate-limit by, without keeping anyone's address. */
@@ -41,6 +49,7 @@ export default {
     const route = `${request.method} ${url.pathname.slice(API.length)}`;
     const store = env.LEADERBOARD.get(env.LEADERBOARD.idFromName('main'));
     if (route === 'GET board') return reply({ board: await store.top() });
+    if (route === 'GET chips') return reply({ board: await store.topChips() });
     if (request.method !== 'POST') return reply({ error: 'Not found' }, 404);
     // Only pages on this site may write.
     const origin = request.headers.get('origin');
@@ -54,6 +63,13 @@ export default {
       let entry;
       try { entry = JSON.parse(text.slice(0, 1000)); } catch { return reply({ error: 'Bad request' }, 400); }
       const out = await store.finish({ runId: entry?.runId, name: entry?.name, ms: entry?.ms });
+      return reply(out.body, out.status);
+    }
+    if (route === 'POST chips') {
+      const text = await request.text();
+      let entry;
+      try { entry = JSON.parse(text.slice(0, 1000)); } catch { return reply({ error: 'Bad request' }, 400); }
+      const out = await store.winChips({ player: entry?.player, name: entry?.name, chips: entry?.chips, day: entry?.day, visitor: await fingerprint(request) });
       return reply(out.body, out.status);
     }
     return reply({ error: 'Not found' }, 404);
