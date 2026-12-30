@@ -12,8 +12,9 @@ export const BLIND_LEVELS = [
 const STREETS = ['preflop', 'flop', 'turn', 'river'];
 
 export class Game {
-  constructor({ players, startingStack = 1000, handsPerLevel = 5, antes = true, rng = Math.random }) {
+  constructor({ players, startingStack = 1000, handsPerLevel = 5, antes = true, blindScale = 1, rng = Math.random }) {
     this.rng = rng;
+    this.blindScale = blindScale; // multiplies every blind level, for tables played with bigger stacks
     this.handsPerLevel = handsPerLevel;
     this.antes = antes;
     this.ante = 0; // dead money in the pot, not part of anyone's bet
@@ -32,7 +33,7 @@ export class Game {
   }
 
   get blinds() {
-    return BLIND_LEVELS[this.level];
+    return BLIND_LEVELS[this.level].map((b) => b * this.blindScale);
   }
 
   /** One ante per hand, paid by the dealer, so it rotates with the deal. */

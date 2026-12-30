@@ -111,6 +111,14 @@ Kitchen, Mrs. Murphy's, the lake boat, then the casino, against the clock. Busti
 3 hands, and opponents are not picked. A reload resumes the run; anything put into an unfinished hand is forfeited.
 The timer runs only while the game is on screen.
 
+Chips carry over. Everyone starts the kitchen with 1,000. Win a table and every chip on it comes with you, so you sit
+down at Mrs. Murphy's with 5,000. At each later table the four opponents bring half of what you bring each
+(`RIVAL_SHARE` in `src/tournament.js`, a placeholder to tune), and the blinds and ante are multiplied by the same
+factor as the chips on the table, so a table takes about as many hands as the kitchen: 5,000 against 2,500s with
+blinds ×3, then 15,000 against 7,500s (×9), then 45,000 against 22,500s (×27) at the casino. Chip piles are drawn
+to the same scale, so they look the same size at every table. Your chip count is saved with the run and shown on the
+resume button. Runs saved before this change carry on with 1,000 each.
+
 The leaderboard is `../worker/` (a Cloudflare Worker with a SQLite Durable Object, set up by `../wrangler.jsonc`).
 Run it locally from the repository root with `npx wrangler dev`. It checks that a time is plausible, but the game
 runs in the player's browser, so a determined person can cheat. To delete an entry: Cloudflare dashboard >

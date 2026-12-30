@@ -346,7 +346,7 @@ export class TableScene {
 
   rebuild(old, amount, x, z) {
     this.removePile(old);
-    const pile = createPile(amount);
+    const pile = createPile(amount, this.chipUnit ?? 1);
     pile.position.set(x, 0, z);
     this.scene.add(pile);
     return pile;
@@ -359,7 +359,7 @@ export class TableScene {
   }
 
   async slidePile(amount, from, to, ms = 340, delay = 0) {
-    const pile = createPile(amount);
+    const pile = createPile(amount, this.chipUnit ?? 1);
     pile.position.set(from[0], 0, from[1]);
     this.scene.add(pile);
     this.moving.add(pile);

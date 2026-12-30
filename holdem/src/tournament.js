@@ -14,7 +14,33 @@ export function formatTime(ms) {
   return `${hours ? `${hours}:` : ''}${pad(Math.floor(total / 60) % 60)}:${pad(total % 60)}`;
 }
 
-export const newRun = (name, me) => ({ v: 1, name, me, runId: null, stage: 0, elapsed: 0, table: null });
+export const START_STACK = 1000;
+// At every table after the kitchen, each opponent sits down with this share of
+// the chips you bring. A placeholder: one number to tune how big your lead is.
+export const RIVAL_SHARE = 0.5;
+
+/** `chips` is what you carry from table to table. */
+export const newRun = (name, me) => ({ v: 1, name, me, runId: null, stage: 0, elapsed: 0, chips: START_STACK, table: null });
+
+/**
+ * Sits a run down at its next table. You bring every chip you won; each
+ * opponent brings RIVAL_SHARE of that. The blinds grow with the chips on the
+ * table, so a table takes about as many hands as the kitchen did.
+ * Runs saved before chips carried over have no `chips` and play as they did.
+ */
+export function seatTable(run, cast) {
+  const carried = run.chips ?? START_STACK;
+  const rival = run.stage > 0 && run.chips != null ? Math.round(carried * RIVAL_SHARE) : carried;
+  const stacks = [carried, ...cast.map(() => rival)];
+  const scale = Math.max(1, Math.round(stacks.reduce((a, b) => a + b, 0) / (stacks.length * START_STACK)));
+  return { cast: [...cast], stacks, committed: 0, handNo: 0, dealer: -1, scale, drinks: stacks.map(() => 0) };
+}
+
+/** What you carry out of a table you won: everything in front of you. */
+export function carryOut(run, game) {
+  run.chips = game.players[0].stack;
+  return run.chips;
+}
 
 /** Adds up time only while it is running. */
 export function createClock(now = () => Date.now()) {

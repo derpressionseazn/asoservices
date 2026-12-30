@@ -7,7 +7,7 @@ import { LEVELS, awayWords } from './levels.js';
 import { chooseStyle, pickTell } from './ai/style.js';
 import { decide } from './ai/decide.js';
 import { Script, betLine, isScary, LORE, KIN, STAR_SIGN, VENUE_LINES, starTier } from './ai/dialogue.js';
-import { STAGES, HANDS_PER_LEVEL, cleanName, formatTime, newRun, createClock, checkpoint, restore, loadRun, saveRun } from './tournament.js';
+import { STAGES, HANDS_PER_LEVEL, cleanName, formatTime, newRun, createClock, checkpoint, restore, loadRun, saveRun, seatTable, carryOut } from './tournament.js';
 import { startRanked, submitTime, topTimes } from './board.js';
 import { addDrink, drunkness, drunkLabel, slur, hazyHint } from './ai/drinks.js';
 import { TableScene } from './scene/scene.js';
@@ -62,17 +62,23 @@ function newGame() {
   ui.setCast(cast, me, tour?.name);
   script.away = awayWords(level, cast);
   $('app').dataset.level = level.id;
+  // A new tournament table is set up at once: your chips carry over, and the
+  // others' stacks and the blinds are sized to match.
+  if (tour && !saved) tour.table = seatTable(tour, cast.map((p) => p.id));
+  const table = tour?.table;
+  scene.chipUnit = table?.scale ?? 1;
   game = new Game({
     players: [{ id: 'you', name: 'You', isHuman: true }, ...cast.map(({ id, name }) => ({ id, name }))],
     startingStack: 1000,
     handsPerLevel: tour ? HANDS_PER_LEVEL : 5,
+    blindScale: table?.scale ?? 1,
   });
-  if (saved) restore(game, saved);
+  if (table) restore(game, table);
   styles = [];
   gone.clear();
   nextStarAsk = 2;
   tableScene = null;
-  drinks = saved ? [...saved.drinks] : [0, 0, 0, 0, 0];
+  drinks = saved?.drinks ? [...saved.drinks] : [0, 0, 0, 0, 0];
   drinks.forEach((count, seat) => setDrinks(seat, count));
   game.players.forEach((p, seat) => {
     if (p.out) gone.add(seat);
@@ -585,6 +591,8 @@ async function play() {
 
 // ---------- the tournament ----------
 
+const chips = (n) => Number(n).toLocaleString('en-US');
+
 function showClock() {
   const el = $('clock');
   el.hidden = !tour;
@@ -603,7 +611,7 @@ function saveProgress() {
  */
 function record() {
   if (!tour) return;
-  tour.table ??= { cast: cast.map((p) => p.id), stacks: game.players.map(() => 1000), committed: 0 };
+  tour.table ??= seatTable(tour, cast.map((p) => p.id));
   checkpoint(tour.table, game);
   tour.table.drinks = [...drinks];
   if (game.over) {
@@ -611,6 +619,7 @@ function record() {
     tour.elapsed = clock.read();
     const lost = game.players[HUMAN].out;
     if (lost) return saveRun(storage, null);
+    carryOut(tour, game);
     tour.stage++;
     tour.table = null;
     if (tour.stage === STAGES.length) {
@@ -634,11 +643,11 @@ async function tableDone(won, token) {
   }
   if (current.stage < STAGES.length) {
     const next = LEVELS[STAGES[current.stage]];
-    ui.status(`Table ${current.stage} of ${STAGES.length} beaten in ${formatTime(current.elapsed)}`);
+    ui.status(`Table ${current.stage} of ${STAGES.length} beaten in ${formatTime(current.elapsed)}. Your ${chips(current.chips)} chips come with you.`);
     if (await ui.askNext(`On to ${next.name} ▶`)) startStage();
     return;
   }
-  ui.status(`You won the tournament in ${formatTime(current.elapsed)}!`);
+  ui.status(`You won the tournament with ${chips(current.chips)} chips in ${formatTime(current.elapsed)}!`);
   const result = await sendTime({ runId: current.runId, name: current.name, ms: Math.round(current.elapsed) });
   if (token !== run) return;
   showMenu();
@@ -688,6 +697,10 @@ function startStage() {
   audio.clack(5);
   restart();
   saveProgress(); // any forfeit is now on record, so it can't be applied twice
+  const { stacks } = tour.table;
+  if (tour.stage > 0 && tour.table.handNo === 0 && tour.chips != null) {
+    ui.toast(`You bring ${chips(stacks[0])}. Everyone else sits down with ${chips(stacks[1])}.`, 3200);
+  }
 }
 
 function resumeRun(saved) {
@@ -730,7 +743,7 @@ async function startTournament() {
 function showTournamentButtons() {
   const saved = loadRun(storage);
   $('tournament-btn').textContent = saved
-    ? `Resume tournament: table ${saved.stage + 1}/${STAGES.length} · ${formatTime(saved.elapsed)}`
+    ? `Resume tournament: table ${saved.stage + 1}/${STAGES.length} · ${chips(saved.table ? saved.table.stacks[0] - saved.table.committed : saved.chips ?? 1000)} chips · ${formatTime(saved.elapsed)}`
     : '🏆 Tournament';
 }
 
