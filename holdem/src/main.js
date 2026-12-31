@@ -18,7 +18,7 @@ import * as audio from './audio.js';
 const $ = (id) => document.getElementById(id);
 const HUMAN = 0;
 const MOODS = {
-  rae: 'sly', ashley: 'sly', gretchen: 'happy', tara: 'wink',
+  rae: 'sly', ashley: 'nervous', gretchen: 'happy', tara: 'wink',
   tony: 'happy', seamus: 'happy', austin: 'wink', brandon: 'sly', timothee: 'nervous', matt: 'happy', sian: 'sly', leslie: 'happy',
 };
 

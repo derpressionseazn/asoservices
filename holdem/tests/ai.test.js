@@ -70,6 +70,7 @@ test('the four characters play measurably differently', () => {
   assert.ok(vpip('gretchen') > vpip('rae'), 'Gretchen is the loosest of the two');
   assert.ok(vpip('ashley') < vpip('rae') && vpip('ashley') < vpip('gretchen') && vpip('ashley') < vpip('tara'), 'Ashley is tightest');
   assert.ok(raiseShare('rae') > raiseShare('tara') && raiseShare('rae') > raiseShare('gretchen') * 2, 'Rae raises most');
+  assert.ok(raiseShare('ashley') < raiseShare('tara') && raiseShare('ashley') < raiseShare('rae') / 2, 'Ashley is timid: she mostly calls');
   assert.ok(raiseShare('gretchen') < raiseShare('ashley') && raiseShare('gretchen') < raiseShare('tara'), 'Gretchen rarely raises');
   assert.ok(bluffRate('rae') > bluffRate('tara') && bluffRate('rae') > bluffRate('ashley') * 4, 'Rae bluffs most');
 });

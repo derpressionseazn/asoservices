@@ -135,7 +135,7 @@ Durable Objects > Data Studio > table `times`.
 Spoilers. Each character picks a style every hand, weighted toward their personality.
 
 - A thought bubble (💭) with a sway means they may have changed style. It does not say to what.
-- Each has a bluff tell: Rae 💅 and a finger tap, Ashley 🔥 and a shiver, Gretchen 🎵 and a sway, Tara 🤷 and a shrug.
+- Each has a bluff tell: Rae 💅 and a finger tap, Ashley 🙈 and a shiver, Gretchen 🎵 and a sway, Tara 🤷 and a shrug.
 - Listen, too. Bluffs usually come with shiftier lines, but honest bets sometimes do as well.
 - Tells are unreliable on purpose: about two in three bluffs leak, and honest hands occasionally do.
 
