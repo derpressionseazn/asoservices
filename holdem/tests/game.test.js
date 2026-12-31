@@ -111,7 +111,7 @@ test('blinds rise every N hands', () => {
 test('random games conserve chips and always finish', () => {
   for (let seed = 1; seed <= 200; seed++) {
     const rng = seeded(seed);
-    const g = new Game({ players: seats(2 + (seed % 4)), rng });
+    const g = new Game({ players: seats(2 + (seed % 5)), rng }); // two to six at a table
     const total = g.players.length * 1000;
     let hands = 0;
     while (!g.over && hands++ < 500) {

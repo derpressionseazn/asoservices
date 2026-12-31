@@ -60,3 +60,10 @@ test('Tara gets angrier as the game goes on', () => {
   const shouting = (tier) => STAR_SIGN[tier].join('').replace(/[^A-Z]/g, '').length / STAR_SIGN[tier].join('').replace(/[^a-z]/gi, '').length;
   assert.ok(shouting(4) > 0.8 && shouting(0) < 0.2);
 });
+
+test('Aunt Megan and Aunt Kaela ask you things, and Megan pours', async () => {
+  const { ASKS, POUR_FOR_YOU } = await import('../src/ai/dialogue.js');
+  assert.deepEqual(Object.keys(ASKS).sort(), ['kaela', 'megan']);
+  for (const l of [...Object.values(ASKS).flat(), ...POUR_FOR_YOU]) assert.ok(l.length <= 72, l);
+  assert.ok(PROFILES.find((p) => p.id === 'casey').sober, 'Casey is California sober');
+});

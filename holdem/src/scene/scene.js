@@ -44,10 +44,10 @@ export class TableScene {
     this.characters = [];
     this.level = 'kitchen';
 
-    this.hole = [[], [], [], [], []];
+    this.hole = SEATS.map(() => []);
     this.board = [];
     this.betPiles = [];
-    this.betAmounts = [0, 0, 0, 0, 0];
+    this.betAmounts = SEATS.map(() => 0);
     this.stackPiles = [];
     this.stackAmounts = [];
     this.potPile = null;
@@ -57,12 +57,12 @@ export class TableScene {
 
     this.nigel = createNigel(this.tweens);
     this.scene.add(this.nigel.root);
-    this.glasses = [[], [], [], [], []];
+    this.glasses = SEATS.map(() => []);
 
     this.dealer = this.makeDealerPuck();
     this.buildDeckPile();
     this.onResize = () => {};
-    this.setLevel('kitchen', profiles.slice(0, 4));
+    this.setLevel('kitchen', profiles.slice(0, SEATS.length - 1));
 
     this.clock = performance.now();
     this.renderer.setAnimationLoop((now) => {
@@ -82,7 +82,7 @@ export class TableScene {
     sun.position.set(3, 8, 6);
     studio.add(new THREE.HemisphereLight(0xffffff, 0xc9986a, 1.7), sun);
     const c = createCharacter(profile, this.tweens);
-    c.seatAt(2);
+    c.seatAt(3);
     c.idle(0);
     studio.add(c.root);
     const camera = new THREE.PerspectiveCamera(19, 1, 0.5, 20);
@@ -113,7 +113,7 @@ export class TableScene {
     for (const [id, venue] of Object.entries(this.venues)) venue.visible = id === level;
     this.renderer.setClearColor(VENUES[level].sky);
     this.nigel.root.visible = level === 'kitchen';
-    for (let seat = 0; seat < 5; seat++) GLASSES[seat] && this.setDrinks(seat, 0);
+    GLASSES.forEach((_, seat) => this.setDrinks(seat, 0));
 
     for (const c of this.people.values()) c.root.visible = false;
     this.characters = [];
@@ -191,8 +191,9 @@ export class TableScene {
     const dir = new THREE.Vector3(0, Math.sin(elevation), Math.cos(elevation));
     // Everything that must stay on screen.
     const points = [
-      [-3.62, 0.3, 1.1], [3.62, 0.3, 1.1], [-2.2, 0.8, -3.5], [2.2, 0.8, -3.5],
-      [-1.6, 2.15, -3.75], [1.6, 2.15, -3.75], [0, 0, 4.45], [0, 0, -3.9], // 4.45 leaves room for your nameplate
+      [-3.62, 0.3, 1.25], [3.62, 0.3, 1.25], [-3.62, 0.3, -2.05], [3.62, 0.3, -2.05], // the side seats' shoulders
+      [-2.9, 2.15, -2.05], [2.9, 2.15, -2.05], [0, 2.2, -4.2], [-2.2, 0.8, -3.5], [2.2, 0.8, -3.5],
+      [0, 0, 4.45], [0, 0, -3.9], // 4.45 leaves room for your nameplate
     ].map((p) => new THREE.Vector3(...p));
     // Keep the skyline windows in frame unless that would shrink the table on a short screen.
     if (h > 420) points.push(new THREE.Vector3(-3.6, 2.75, -7.3), new THREE.Vector3(3.6, 2.75, -7.3));
@@ -423,13 +424,13 @@ export class TableScene {
   clearHand() {
     this.epoch++;
     for (const m of [...this.hole.flat(), ...this.board]) if (m) this.scene.remove(m);
-    this.hole = [[], [], [], [], []];
+    this.hole = SEATS.map(() => []);
     this.board = [];
     for (const p of this.betPiles) this.removePile(p);
     for (const p of this.moving) this.removePile(p);
     this.moving.clear();
     this.betPiles = [];
-    this.betAmounts = [0, 0, 0, 0, 0];
+    this.betAmounts = SEATS.map(() => 0);
     this.setPot(0);
   }
 
