@@ -20,10 +20,10 @@ export const PROFILES = [
   {
     id: 'ashley', name: 'Ashley', seat: 2,
     color: 0x3f6fae, css: '#3d8bff', hair: 0x17151d, shine: 0x35323f, skin: 0xd9a074, eyes: '#5a3a22', lips: '#b5525a',
-    blurb: 'Fierce. Picks fights carefully, then finishes them.',
-    emote: '😤', tell: { bubble: '🔥', move: 'shake' },
-    base: { open: 0.39, raise: 0.5, value: 0.69, bluff: 0.05, sticky: -0.04, aggression: 0.68, sizes: [3, 5, 1] },
-    styles: { balanced: 4, rock: 3, bully: 3, passive: 1 },
+    blurb: 'Sweet, chatty and easily spooked. When she finally bets, believe her.',
+    emote: '😊', tell: { bubble: '🙈', move: 'shake' }, sunny: true,
+    base: { open: 0.37, raise: 0.6, value: 0.72, bluff: 0.03, sticky: -0.1, aggression: 0.38, sizes: [6, 3, 0] },
+    styles: { passive: 4, rock: 4, balanced: 2, station: 1 },
   },
   {
     id: 'gretchen', name: 'Gretchen', seat: 3,
