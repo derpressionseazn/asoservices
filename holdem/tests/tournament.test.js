@@ -122,3 +122,11 @@ test('a bigger table conserves chips through a reload and to the end', () => {
     assert.equal(g.players.reduce((s, p) => s + p.stack, 0), total);
   }
 });
+
+test('a full six-seat table carries over the same way', () => {
+  const run = { ...t.newRun('Sam', null), stage: 1, chips: 6000 };
+  const table = t.seatTable(run, ['a', 'b', 'c', 'd', 'e']);
+  assert.deepEqual(table.stacks, [6000, 3000, 3000, 3000, 3000, 3000]);
+  assert.equal(table.scale, 4); // 21,000 on the table against 6,000 in the kitchen
+  assert.equal(table.drinks.length, 6);
+});

@@ -7,6 +7,9 @@
 //   sticky         willingness to continue after a bet (higher = calls more)
 //   aggression     chance to actually fire when the hand qualifies
 //   sizes          weights for [small, medium, overbet]
+//
+// Optional: `chatty` scales how often they talk when they act (1 is usual),
+// and `sober` means a winner's drink is never poured for them.
 
 export const PROFILES = [
   {
@@ -104,5 +107,53 @@ export const PROFILES = [
     emote: '💃', tell: { bubble: '💋', move: 'wave' },
     base: { open: 0.24, raise: 0.44, value: 0.63, bluff: 0.22, sticky: 0.07, aggression: 0.72, sizes: [2, 3, 4] },
     styles: { maniac: 4, bully: 3, balanced: 2, station: 1 },
+  },
+  {
+    id: 'megan', name: 'Megan', seat: 1, chatty: 1.3,
+    color: 0xc2185b, css: '#ff4f9a', hair: 0x9c3a12, shine: 0xcf5f2a, skin: 0xf2c4a4, eyes: '#4f7a4a', lips: '#c2304f',
+    blurb: 'Aunt Megan. Loud, wild, full of questions, and pouring.',
+    emote: '🥳', tell: { bubble: '🍸', move: 'wave' },
+    base: { open: 0.2, raise: 0.42, value: 0.62, bluff: 0.26, sticky: 0.1, aggression: 0.78, sizes: [1, 3, 5] },
+    styles: { maniac: 5, bully: 3, station: 2, balanced: 1 },
+  },
+  {
+    id: 'john', name: 'John', seat: 2, male: true, bald: true, chatty: 1.3,
+    color: 0x2c4a6e, css: '#4f7fc0', hair: 0x6b4a33, shine: 0x8c6a4e, skin: 0xe9b893, eyes: '#4d6b8a', lips: '#a86058',
+    blurb: 'Uncle John. Finance guy, proud dad, never stops talking.',
+    emote: '📈', tell: { bubble: '💼', move: 'tap' },
+    base: { open: 0.3, raise: 0.5, value: 0.67, bluff: 0.12, sticky: 0.08, aggression: 0.58, sizes: [3, 4, 1] },
+    styles: { balanced: 4, bully: 2, station: 2, rock: 1 },
+  },
+  {
+    id: 'delaney', name: 'Delaney', seat: 3,
+    color: 0x1f7a6b, css: '#21b39a', hair: 0x4a2a18, shine: 0x744526, skin: 0xefc1a0, eyes: '#5a7d4e', lips: '#b5495a',
+    blurb: 'Smartest girl at the table, and she has already read you.',
+    emote: '🧐', tell: { bubble: '🔍', move: 'tap' },
+    base: { open: 0.33, raise: 0.5, value: 0.66, bluff: 0.15, sticky: -0.03, aggression: 0.66, sizes: [3, 4, 2] },
+    styles: { balanced: 4, bully: 3, rock: 2, maniac: 1 },
+  },
+  {
+    id: 'kaela', name: 'Kaela', seat: 4, chatty: 1.25,
+    color: 0x2f3b4d, css: '#e68a2e', hair: 0x983c16, shine: 0xd0703a, skin: 0xf0c3a2, eyes: '#4f6f8f', lips: '#b5434f',
+    blurb: 'Aunt Kaela. Art teacher, best style, wants to know all about you.',
+    emote: '🎨', tell: { bubble: '🖌️', move: 'sway' },
+    base: { open: 0.22, raise: 0.6, value: 0.72, bluff: 0.12, sticky: 0.12, aggression: 0.4, sizes: [4, 3, 1] },
+    styles: { station: 3, passive: 3, balanced: 2, maniac: 1 },
+  },
+  {
+    id: 'andy', name: 'Andy', seat: 1, male: true, chatty: 0.5,
+    color: 0x4b5a3a, css: '#7d9a5a', hair: 0x9a9895, shine: 0xc8c6c2, skin: 0xe4b48f, eyes: '#4a5a6a', lips: '#a0605a',
+    blurb: 'Uncle Andy. Few words, all of them funny. Writing a book.',
+    emote: '📚', tell: { bubble: '📜', move: 'tap' },
+    base: { open: 0.38, raise: 0.52, value: 0.7, bluff: 0.1, sticky: -0.04, aggression: 0.6, sizes: [3, 4, 1] },
+    styles: { rock: 4, balanced: 3, bully: 2, passive: 1 },
+  },
+  {
+    id: 'casey', name: 'Casey', seat: 2, male: true, glasses: true, sober: true,
+    color: 0x7a4b8c, css: '#a66bc2', hair: 0x8a3a1a, shine: 0xb35a2e, skin: 0xf0c3a2, eyes: '#4f6f8f', lips: '#a8605a',
+    blurb: 'Uncle Casey. California sober, quietly brilliant, so sweet.',
+    emote: '🤗', tell: { bubble: '🧊', move: 'shrug' },
+    base: { open: 0.3, raise: 0.54, value: 0.68, bluff: 0.1, sticky: 0.02, aggression: 0.5, sizes: [3, 3, 1] },
+    styles: { balanced: 4, rock: 2, passive: 2, bully: 1 },
   },
 ];

@@ -179,6 +179,80 @@ const HAIR = {
       shine: mirror((s) => [fall(s, 0.4, 0.26, 0.022, -0.92), fall(s, 0.48, 0.235, 0.02, -0.98), fall(s, 0.56, 0.15, 0.022, -1.02), fall(s, 0.6, 0.08, 0.018, -0.95)]),
     };
   },
+  /** Big, wild dark-orange curls, everywhere at once. */
+  megan: () => ({
+    base: [
+      hairCap(0.51, 1.5),
+      ball(0.52, [0, 0.02, -0.2], [1.25, 1.15, 0.9]),
+      ...curls(120, 0.58, 0.15, -0.7),
+    ],
+    shine: curls(26, 0.68, 0.06, -0.1),
+  }),
+
+  /** Bald on top, with a short band of hair round the sides and back. */
+  john: () => {
+    // A sphere slice that leaves the crown bare and the forehead clear.
+    const band = (r, top, depth) => new THREE.SphereGeometry(r, 28, 6, Math.PI / 2 + 1.15, Math.PI * 2 - 2.3, top, depth);
+    return {
+      base: [band(0.478, 1.02, 0.62), ball(0.36, [0, -0.06, -0.24], [1.1, 0.7, 0.6])],
+      shine: [band(0.484, 1.1, 0.12)],
+    };
+  },
+
+  /** Long brown curls tumbling past the shoulders. */
+  delaney: () => {
+    const fall = (s) => Array.from({ length: 16 }, (_, i) => {
+      const row = Math.floor(i / 4);
+      const col = i % 4;
+      return ball(0.105 + (i % 3) * 0.012, [s * (0.36 + (col % 2) * 0.1 + row * 0.03), -0.12 - row * 0.24, 0.12 - col * 0.11]);
+    });
+    return {
+      base: [
+        hairCap(0.5, 1.5),
+        ball(0.47, [0, -0.08, -0.18], [1.08, 1.2, 0.82]),
+        ...curls(90, 0.52, 0.12, -0.3),
+        ...mirror(fall),
+        ...Array.from({ length: 10 }, (_, i) => ball(0.12, [-0.36 + (i % 5) * 0.18, -0.45 - Math.floor(i / 5) * 0.3, -0.3])),
+      ],
+      shine: curls(20, 0.6, 0.05, 0),
+    };
+  },
+
+  /** A sleek dark-orange lob with a deep side part and a sweeping fringe. */
+  kaela: () => {
+    const side = (s, z, r, end) => lock([[s * 0.06, 0.48, 0.06], [s * 0.4, 0.3, z + 0.06], [s * 0.5, -0.05, z], [s * 0.46, end, z + 0.05]], r, r * 0.6);
+    return {
+      base: [
+        hairCap(0.505, 1.5),
+        ball(0.47, [0, -0.04, -0.17], [1.05, 1.08, 0.8]),
+        ...mirror((s) => [side(s, 0.14, 0.13, -0.42), side(s, 0, 0.15, -0.46), side(s, -0.14, 0.16, -0.44)]),
+        // The fringe sweeps from a part over one eyebrow down past the ear.
+        lock([[-0.2, 0.5, 0.06], [0.0, 0.47, 0.32], [0.24, 0.32, 0.42], [0.44, 0.08, 0.3], [0.5, -0.2, 0.18]], 0.12, 0.05),
+      ],
+      shine: [
+        lock([[-0.17, 0.53, 0.1], [0.02, 0.5, 0.37], [0.25, 0.36, 0.47], [0.44, 0.12, 0.36]], 0.035, 0.015),
+        lock([[-0.12, 0.5, 0.05], [-0.42, 0.3, 0.24], [-0.52, 0, 0.2], [-0.5, -0.3, 0.2]], 0.04, 0.015),
+      ],
+    };
+  },
+
+  /** Short and grey, neatly combed. */
+  andy: () => ({
+    base: [
+      hairCap(0.49, 1.3, -0.62),
+      lock([[-0.32, 0.32, 0.22], [-0.08, 0.46, 0.26], [0.2, 0.44, 0.26], [0.36, 0.3, 0.22]], 0.09, 0.05),
+    ],
+    shine: [hairCap(0.493, 0.5, -0.5), lock([[-0.2, 0.47, 0.25], [0.06, 0.52, 0.24], [0.24, 0.45, 0.25]], 0.035, 0.015)],
+  }),
+
+  /** Short auburn hair, a little tousled. */
+  casey: () => ({
+    base: [
+      hairCap(0.492, 1.36, -0.6),
+      ...[-0.22, -0.05, 0.12, 0.27].map((x, i) => lock([[x * 0.5, 0.52, 0.02], [x * 0.9, 0.5, 0.22], [x + 0.04, 0.4 + (i % 2) * 0.03, 0.36]], 0.08, 0.035)),
+    ],
+    shine: [lock([[-0.1, 0.55, 0.1], [0.02, 0.53, 0.28], [0.12, 0.45, 0.38]], 0.035, 0.015)],
+  }),
 };
 
 // ---------- arms ----------
@@ -300,7 +374,7 @@ function buildBody(p, rig) {
   rig.add(torso, neck);
 
   // Skin above the neckline, so clothes read as clothes.
-  const cut = { rae: 0.52, tara: 0.42, ashley: 0.3, gretchen: 0.3, tony: 0.34, seamus: 0.3, austin: 0.34, brandon: 0.36, timothee: 0.26, matt: 0.34, sian: 0.36, leslie: 0.46 }[p.id];
+  const cut = { rae: 0.52, tara: 0.42, ashley: 0.3, gretchen: 0.3, tony: 0.34, seamus: 0.3, austin: 0.34, brandon: 0.36, timothee: 0.26, matt: 0.34, sian: 0.36, leslie: 0.46, megan: 0.5, john: 0.34, delaney: 0.4, kaela: 0.3, andy: 0.28, casey: 0.3 }[p.id];
   const chest = new THREE.Mesh(ball(0.26, [0, 0.42, 0.085], [cut * 2, 0.8, 0.8]), skin);
   rig.add(chest);
 
@@ -308,8 +382,8 @@ function buildBody(p, rig) {
     rig.add(new THREE.Mesh(ball(0.3, [0, 0.14, 0.085], [0.55, 1.1, 0.8]), toon(0xf4f1e8)));
     rig.add(new THREE.Mesh(lock([[0, 0.45, 0.31], [0, 0.22, 0.345], [0, -0.08, 0.31]], 0.035, 0.055), toon(0x41a7e0)));
     rig.add(new THREE.Mesh(merge([-1, 1].map((s) => lock([[s * 0.12, 0.47, 0.25], [s * 0.2, 0.24, 0.3], [s * 0.07, -0.06, 0.29]], 0.05, 0.02))), toon(0x2c4070)));
-  } else if (p.id === 'seamus' || p.id === 'timothee') { // crew neck, Timothée with a fine chain
-    const neck = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.045, 8, 22), toon(p.id === 'seamus' ? 0x25562f : 0x34323f));
+  } else if (p.id === 'seamus' || p.id === 'timothee' || p.id === 'andy' || p.id === 'casey') { // crew neck, Timothée with a fine chain
+    const neck = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.045, 8, 22), toon({ seamus: 0x25562f, timothee: 0x34323f, andy: 0x3a4730, casey: 0x5f3a6e }[p.id]));
     neck.rotation.x = Math.PI / 2 - 0.25;
     neck.position.set(0, 0.5, 0.03);
     rig.add(neck);
@@ -319,7 +393,7 @@ function buildBody(p, rig) {
       chain.position.set(0, 0.42, 0.14);
       rig.add(chain);
     }
-  } else if (p.id === 'tony' || p.id === 'austin' || p.id === 'matt') { // open collar and a button placket
+  } else if (p.id === 'tony' || p.id === 'austin' || p.id === 'matt' || p.id === 'john') { // open collar and a button placket
     rig.add(new THREE.Mesh(merge([-1, 1].map((s) => lock([[s * 0.05, 0.3, 0.29], [s * 0.19, 0.46, 0.21], [s * 0.2, 0.52, 0.04]], 0.06, 0.04))), toon(0xf4f1e8)));
     rig.add(new THREE.Mesh(merge([0.2, 0.04, -0.12].map((y) => ball(0.024, [0, y, 0.28]))), toon(0xf4f1e8)));
   } else if (p.id === 'rae') { // tank-top straps
@@ -327,6 +401,9 @@ function buildBody(p, rig) {
   } else if (p.id === 'gretchen') { // open cardigan over a cream top, with buttons
     rig.add(new THREE.Mesh(ball(0.3, [0, 0.12, 0.085], [0.6, 1.05, 0.8]), toon(0xf3e6cf)));
     rig.add(new THREE.Mesh(merge([0.1, -0.05, -0.2].map((y) => ball(0.026, [0.2, y, 0.265]))), toon(GOLD)));
+  } else if (p.id === 'kaela') { // a patterned silk scarf, knotted at the side
+    rig.add(new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.06, 8, 24).rotateX(Math.PI / 2 - 0.25).translate(0, 0.5, 0.03), toon(0xe0a43a)));
+    rig.add(new THREE.Mesh(merge([lock([[0.12, 0.47, 0.2], [0.2, 0.3, 0.3], [0.17, 0.1, 0.32]], 0.06, 0.04), lock([[0.12, 0.47, 0.2], [0.06, 0.28, 0.32], [0.08, 0.12, 0.34]], 0.05, 0.03)]), toon(0x2a9d8f)));
   } else if (p.id === 'ashley') { // knitted collar
     const collar = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.05, 8, 22), toon(0x5a8bcb));
     collar.rotation.x = Math.PI / 2 - 0.25;
@@ -391,7 +468,7 @@ function buildHead(p) {
       skull.add(g);
       earrings.push(g);
     }
-  } else if (p.id === 'leslie') { // big gold hoops
+  } else if (p.id === 'leslie' || p.id === 'megan') { // big gold hoops
     for (const s of [-1, 1]) {
       const g = new THREE.Group();
       g.position.set(s * 0.56, -0.12, 0.2);
@@ -403,6 +480,17 @@ function buildHead(p) {
     skull.add(new THREE.Mesh(new THREE.TorusGeometry(0.03, 0.008, 8, 20).rotateY(0.6).translate(0.038, -0.126, 0.492), flat(0xf4f7fb)));
   } else if (p.id === 'ashley') { // nose stud
     skull.add(new THREE.Mesh(ball(0.016, [-0.038, -0.112, 0.484]), flat(0xf4f7fb)));
+  } else if (p.id === 'kaela') { // long gold bars ending in a teal stone
+    for (const s of [-1, 1]) {
+      const g = new THREE.Group();
+      g.position.set(s * 0.47, -0.11, 0.1);
+      g.add(
+        new THREE.Mesh(lock([[0, 0, 0], [0, -0.12, 0], [0, -0.22, 0]], 0.014, 0.014), toon(GOLD)),
+        new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.11, 3).rotateZ(Math.PI).translate(0, -0.29, 0), toon(0x2a9d8f)),
+      );
+      skull.add(g);
+      earrings.push(g);
+    }
   }
   return { skull, ctx, tex, earrings };
 }
@@ -411,7 +499,7 @@ export function createCharacter(profile, tweens) {
   const root = new THREE.Group();
   const pose = new THREE.Group(); // how they sit: leaning back, side seats turned to the table
   const rig = new THREE.Group(); // animated; root and pose stay put
-  const TURN = { 1: 0.4, 2: 0.12, 3: -0.12, 4: -0.4 };
+  const TURN = { 1: 0.45, 2: 0.3, 3: 0, 4: -0.3, 5: -0.45 };
   let seat = profile.seat;
   pose.rotation.set(-0.5, TURN[seat], 0, 'YXZ');
   root.add(pose);

@@ -3,10 +3,10 @@
 import { Game } from './game/state.js';
 import { evaluate } from './game/evaluator.js';
 import { PROFILES } from './ai/profiles.js';
-import { LEVELS, awayWords } from './levels.js';
+import { LEVELS, MAX_OPPONENTS, awayWords } from './levels.js';
 import { chooseStyle, pickTell } from './ai/style.js';
 import { decide } from './ai/decide.js';
-import { Script, betLine, isScary, LORE, KIN, STAR_SIGN, VENUE_LINES, starTier } from './ai/dialogue.js';
+import { Script, betLine, isScary, LORE, KIN, STAR_SIGN, VENUE_LINES, ASKS, POUR_FOR_YOU, starTier } from './ai/dialogue.js';
 import { STAGES, HANDS_PER_LEVEL, cleanName, formatTime, newRun, createClock, checkpoint, restore, loadRun, saveRun, seatTable, carryOut, dayOf } from './tournament.js';
 import { startRanked, submitTime, topTimes, submitChips, topChips } from './board.js';
 import { loadDaily, addWin } from './daily.js';
@@ -20,6 +20,7 @@ const HUMAN = 0;
 const MOODS = {
   rae: 'sly', ashley: 'nervous', gretchen: 'happy', tara: 'wink',
   tony: 'happy', seamus: 'happy', austin: 'wink', brandon: 'sly', timothee: 'nervous', matt: 'happy', sian: 'sly', leslie: 'happy',
+  megan: 'happy', john: 'happy', delaney: 'sly', kaela: 'happy', andy: 'wink', casey: 'happy',
 };
 
 const scene = new TableScene($('scene'), PROFILES);
@@ -29,13 +30,13 @@ const ui = new UI(scene, {
 
 let game;
 let level = LEVELS.kitchen;
-let cast = []; // the four opponents, in seat order
+let cast = []; // the opponents (up to five), in seat order
 let me = null; // the character you're playing, or null for plain "You"
 let rivals = []; // ids of opponents you asked for; empty chairs are filled for you
 const script = new Script();
 let styles = [];
 let betMood = []; // per seat: 'raise' or 'bluff' wording for the bet being made
-let drinks = [0, 0, 0, 0, 0];
+let drinks = [0, 0, 0, 0, 0, 0];
 let nextStarAsk = 2; // hand number
 let tableScene = null; // a scripted moment to play once the cards are out
 let tour = null; // the tournament run being played, or null for a single table
@@ -79,13 +80,13 @@ function newGame() {
   gone.clear();
   nextStarAsk = 2;
   tableScene = null;
-  drinks = saved?.drinks ? [...saved.drinks] : [0, 0, 0, 0, 0];
+  drinks = saved?.drinks ? [...saved.drinks] : game.players.map(() => 0);
   drinks.forEach((count, seat) => setDrinks(seat, count));
   game.players.forEach((p, seat) => {
     if (p.out) gone.add(seat);
     if (scene.characters[seat]) scene.characters[seat].root.visible = !p.out;
   });
-  const snap = { stacks: game.players.map((p) => p.stack), bets: [0, 0, 0, 0, 0], folded: [false, false, false, false, false], pot: 0 };
+  const snap = { stacks: game.players.map((p) => p.stack), bets: game.players.map(() => 0), folded: game.players.map(() => false), pot: 0 };
   snap.stacks.forEach((amount, seat) => scene.setStack(seat, amount));
   ui.update(snap, seated());
   ui.setBlinds(Math.max(1, game.handNo), game.blinds, game.anteSize);
@@ -109,6 +110,7 @@ function setDrinks(seat, count) {
 
 /** The winner of a pot has one more. */
 function pourDrink(seat) {
+  if (seat !== HUMAN && profileAt(seat).sober) return; // Casey has a seltzer instead
   const before = drunkLabel(drinks[seat]);
   setDrinks(seat, addDrink(drinks[seat]));
   scene.characters[seat]?.animate('sip');
@@ -191,6 +193,18 @@ async function askStarSign() {
   await reactTo(seat, 'starReact', 0.3 + tier * 0.12, token);
 }
 
+/** Aunt Megan or Aunt Kaela wants to know all about you. */
+async function askYou() {
+  const askers = Object.keys(ASKS).filter(isHere);
+  const id = askers[Math.floor(Math.random() * askers.length)];
+  const seat = seatOf(id);
+  const text = script.draw(`ask/${id}`, ASKS[id]);
+  scene.characters[seat].setMood('happy', 2400);
+  scene.characters[seat].animate(id === 'megan' ? 'hop' : 'wave');
+  sayText(seat, text, '❓');
+  await scene.tweens.wait(readingTime(text) * 0.75);
+}
+
 /** Gretchen shares what Gretchen has been reading. */
 async function teachLore() {
   const token = run;
@@ -211,6 +225,7 @@ function pickTableScene(e) {
     return askStarSign;
   }
   if (isHere('gretchen') && chance(0.3)) return teachLore;
+  if (Object.keys(ASKS).some(isHere) && chance(0.3)) return askYou;
   return null;
 }
 
@@ -237,7 +252,7 @@ function emote(seat, action, label, allIn) {
   const icon = p.id === 'tara' && chance(0.4) ? '🤷' : p.emote;
   const head = `${icon} ${label}`;
   const betting = action === 'bet' || action === 'raise';
-  const talkative = allIn ? 1 : { fold: 0.45, check: 0.35, call: 0.5 }[action] ?? 0.8;
+  const talkative = allIn ? 1 : Math.min(1, ({ fold: 0.45, check: 0.35, call: 0.5 }[action] ?? 0.8) * (p.chatty ?? 1));
   if (chance(humanFolded() ? talkative * 0.6 : talkative)) {
     return speak(seat, allIn ? 'allin' : betting ? betMood[seat] ?? 'raise' : action, {}, head);
   }
@@ -459,6 +474,16 @@ const animations = {
       }
     }
     for (const seat of winners) pourDrink(seat);
+    // Aunt Megan doesn't drink alone. You'll be having one too.
+    const megan = seatOf('megan');
+    if (megan !== undefined && winners.includes(megan) && !winners.includes(HUMAN) && chance(0.5)) {
+      const token = run;
+      scene.tweens.wait(1300).then(() => {
+        if (token !== run || gone.has(megan)) return;
+        sayText(megan, script.draw('pour', POUR_FOR_YOU), '🍸');
+        pourDrink(HUMAN);
+      });
+    }
 
     // The winner crows; then somebody who lost has a word.
     const star = winners.find((i) => i !== HUMAN);
@@ -914,13 +939,13 @@ function showRivals(note = '') {
     b.hidden = b.dataset.id === me?.profile.id;
     b.setAttribute('aria-pressed', String(rivals.includes(b.dataset.id)));
   }
-  $('rival-count').textContent = rivals.length ? `${rivals.length} of 4 picked` : '(optional)';
-  $('rival-note').textContent = note || 'Tap up to four. Empty chairs are filled for you.';
+  $('rival-count').textContent = rivals.length ? `${rivals.length} of ${MAX_OPPONENTS} picked` : '(optional)';
+  $('rival-note').textContent = note || 'Tap up to five. Empty chairs are filled for you.';
 }
 
 function toggleRival(id) {
   if (rivals.includes(id)) rivals = rivals.filter((r) => r !== id);
-  else if (rivals.length >= 4) return showRivals('All four chairs are taken. Tap someone to remove them.');
+  else if (rivals.length >= MAX_OPPONENTS) return showRivals('All five chairs are taken. Tap someone to remove them.');
   else rivals.push(id);
   showRivals();
   newGame();
