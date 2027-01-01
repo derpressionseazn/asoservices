@@ -80,11 +80,11 @@ You can also choose up to five opponents, at either table. Empty chairs are fill
   Any new location outside the apartment should do the same.
 
 The roster is Rae, Ashley, Gretchen, Tara, Tony, Seamus, Austin, Brandon, Timothée, Matt, Sian, Leslie, Megan, John,
-Delaney, Kaela, Andy and Casey. Leslie, Ashley and Seamus are roommates, as are Tara, Rae and Gretchen. Matt and Sian are married, and Tara (who wears a marathon
+Delaney, Kaela, Andy, Casey and Monica. Leslie, Ashley and Seamus are roommates, as are Tara, Rae and Gretchen. Matt and Sian are married, and Tara (who wears a marathon
 medal) and Sian are sisters. The family: Aunt Megan and Uncle John are Gretchen's parents; Aunt Kaela and Uncle Andy
 live in South Korea and are the parents of Delaney and her twin Teague (who is mentioned but never plays); Uncle Casey
 is California sober, so a winner's drink is never poured for him. Megan and Kaela ask you questions between hands, and
-when Megan wins a pot she sometimes pours you one too. Their lines for each other are `KIN` and the family exchanges in
+when Megan wins a pot she sometimes pours you one too. Monica is Gretchen's best friend, and they have lines for each other like family. Their lines for each other are `KIN` and the family exchanges in
 `src/ai/dialogue.js`. Brandon and
 Timothée are cartoon parodies of public figures, with invented, non-political lines; the game says they
 are not affiliated or endorsed. To rename or remove one, edit `src/ai/profiles.js` (and its lines in

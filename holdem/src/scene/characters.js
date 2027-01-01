@@ -245,6 +245,20 @@ const HAIR = {
     shine: [hairCap(0.493, 0.5, -0.5), lock([[-0.2, 0.47, 0.25], [0.06, 0.52, 0.24], [0.24, 0.45, 0.25]], 0.035, 0.015)],
   }),
 
+  /** Sleek black hair to the shoulders, with curtain bangs parted in the middle. */
+  monica: () => {
+    const fall = (s, x, z, r) => lock([[s * 0.02, 0.48, 0.12], [s * 0.26, 0.4, z + 0.08], [s * x, 0.1, z + 0.03], [s * (x + 0.02), -0.3, z], [s * (x + 0.06), -0.55, z + 0.04]], r, r * 0.6);
+    const bang = (s) => lock([[s * 0.02, 0.5, 0.2], [s * 0.14, 0.42, 0.4], [s * 0.3, 0.26, 0.44], [s * 0.42, 0.06, 0.34]], 0.085, 0.035);
+    return {
+      base: [
+        hairCap(0.505, 1.5),
+        ball(0.47, [0, -0.06, -0.17], [1.04, 1.12, 0.8]),
+        ...mirror((s) => [fall(s, 0.44, 0.15, 0.12), fall(s, 0.5, 0.02, 0.14), fall(s, 0.45, -0.12, 0.16), bang(s)]),
+      ],
+      shine: mirror((s) => [lock([[s * 0.04, 0.53, 0.24], [s * 0.16, 0.45, 0.45], [s * 0.3, 0.3, 0.49]], 0.03, 0.012), fall(s, 0.56, 0.12, 0.02)]),
+    };
+  },
+
   /** Short auburn hair, a little tousled. */
   casey: () => ({
     base: [
@@ -374,7 +388,7 @@ function buildBody(p, rig) {
   rig.add(torso, neck);
 
   // Skin above the neckline, so clothes read as clothes.
-  const cut = { rae: 0.52, tara: 0.42, ashley: 0.3, gretchen: 0.3, tony: 0.34, seamus: 0.3, austin: 0.34, brandon: 0.36, timothee: 0.26, matt: 0.34, sian: 0.36, leslie: 0.46, megan: 0.5, john: 0.34, delaney: 0.4, kaela: 0.3, andy: 0.28, casey: 0.3 }[p.id];
+  const cut = { rae: 0.52, tara: 0.42, ashley: 0.3, gretchen: 0.3, tony: 0.34, seamus: 0.3, austin: 0.34, brandon: 0.36, timothee: 0.26, matt: 0.34, sian: 0.36, leslie: 0.46, megan: 0.5, john: 0.34, delaney: 0.4, kaela: 0.3, andy: 0.28, casey: 0.3, monica: 0.32 }[p.id];
   const chest = new THREE.Mesh(ball(0.26, [0, 0.42, 0.085], [cut * 2, 0.8, 0.8]), skin);
   rig.add(chest);
 

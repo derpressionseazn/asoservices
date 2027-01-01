@@ -156,4 +156,12 @@ export const PROFILES = [
     base: { open: 0.3, raise: 0.54, value: 0.68, bluff: 0.1, sticky: 0.02, aggression: 0.5, sizes: [3, 3, 1] },
     styles: { balanced: 4, rock: 2, passive: 2, bully: 1 },
   },
+  {
+    id: 'monica', name: 'Monica', seat: 3, glasses: true,
+    color: 0x1d1c22, css: '#3fb6d6', hair: 0x141216, shine: 0x3b3844, skin: 0xe6bf98, eyes: '#3a2516', lips: '#b5535e',
+    blurb: 'Gretchen\'s best friend. Knows all her tells, and all her secrets.',
+    emote: '🫶', tell: { bubble: '🍵', move: 'tap' },
+    base: { open: 0.3, raise: 0.52, value: 0.67, bluff: 0.12, sticky: 0.04, aggression: 0.56, sizes: [3, 4, 1] },
+    styles: { balanced: 3, bully: 2, rock: 2, station: 1 },
+  },
 ];

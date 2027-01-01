@@ -976,3 +976,63 @@ export const POUR_FOR_YOU = [
   'A little top-up for my favorite! Too much? No such thing!',
   'Cheers, babe! Don\'t make me drink alone! Never!',
 ];
+
+// ---------- Monica, Gretchen's best friend ----------
+
+LINES.monica = {
+  deal: ['My deal. Gretchen, stop peeking, I can see you.', 'Shuffling. Everyone look natural. You too.', 'Cards coming. I\'ll be judging how you hold them.', 'Ante\'s in. I brought snacks, so I\'m already winning.'],
+  fold: ['Fold. I\'m saving myself for gossip.', 'Nope. Not with these. Not in this outfit.', 'I\'m out. Someone top up my tea.', 'Fold. Gretchen, you\'re on your own, babe.'],
+  check: ['Check. I\'m watching, though.', 'Check. Go on, impress me.', 'Check. Gretchen, don\'t hum, they\'ll know.'],
+  call: ['Call. I want to see what you\'re hiding.', 'I\'ll call. For science. And for drama.', 'Call. I\'ve sat through worse. Ask Gretchen.', 'Sure, call. I\'m nosy like that.'],
+  raise: ['Raise. Don\'t make that face at me.', 'Up we go. Keep up, darlings.', 'Raise. I\'ve got this. Gretchen knows.', 'Raise. I\'m wearing black, I mean business.'],
+  bluff: ['Raise. I\'d never lie. Gretchen, back me up.', 'I\'ve got it. Obviously. Look at my glasses.', 'Raise. This is my honest face. Mostly.', 'Big bet. Totally normal. Stop squinting.'],
+  allin: ['All in. Gretchen, hold my glasses.', 'Everything. If I lose, we never speak of it.', 'All in. This is going in the group chat.'],
+  win: ['Mine! Gretchen, did you see? You saw.', 'Thank you, thank you. Tip your dealer.', 'Well, that worked out beautifully.', 'I\'ll take that, with a side of smug.'],
+  steal: ['Nobody? Smart. I was terrifying.', 'All yours? Lovely. I mean mine.', 'You all folded to the glasses. Fair.'],
+  lose: ['Rude. I\'ll be telling Gretchen about this.', 'That hurt. I\'ll need a biscuit.', 'Fine. Good hand. I hate it.', 'I knew it. I called anyway. Classic me.'],
+  reactRaise: ['{who}, who taught you that?', '{amt}? Someone\'s feeling spicy.', 'Ooh, {who}. Bold. I like it.', 'Look at {who}, thinking they\'re me.'],
+  reactFold: ['Bye, {who}. Leave the snacks.', '{who} folded. Sensible. Boring, but sensible.', 'Sit with me, {who}. We\'ll heckle.'],
+  board: ['Oh, I like that card.', 'Interesting. Someone just sat up.', 'That card\'s up to something.'],
+  scary: ['Oh, that board is a whole soap opera.', 'Everyone got quiet. I love it here.'],
+  hurry: ['Any day now. I\'ve finished my tea.', 'Still thinking? Gretchen knits faster.', 'Take your time. I\'ll just age gracefully.'],
+  poke: ['Careful, the glasses are new.', 'Yes, it\'s a black shirt. It goes with everything.', 'Hi! Gretchen says I\'m the fun one. She\'s lying.'],
+  out: ['I\'m out. I\'ll be Gretchen\'s cheerleader now.', 'Busted. I\'ll be at the snack table.'],
+  humanOut: ['Aw. Come sit with me, we\'ll gossip.', 'Good game. Want a biscuit?'],
+  blinds: ['Blinds up. Things are getting serious.', 'Blinds went up. Gretchen, focus.'],
+  humanRaise: ['{amt}? Oh, you\'re fun.', 'Ooh, look who came to play.'],
+  humanFold: ['Smart. Or scared. Either way, cute.', 'Folding? We\'ll talk about that later.'],
+  humanWin: ['Okay, fine, that was good.', 'Well played. I\'m telling everyone.'],
+  drink: ['To me! And to Gretchen, always.', 'Cheers. I\'ve earned this one.', 'One for the winner. That\'s me.'],
+  tipsy: ['Gretchen, you\'re my best friend. Like, EVER.', 'My glasses are fogging. Or is it me?', 'Everyone here is lovely. Even you.'],
+  nigel: ['Nigel, you handsome stripy man.', 'Nigel knows I\'m his favourite.'],
+  loreReact: ['She\'s been telling me this for years. Go on, babe.', 'I know all of it. I\'ve read the diagrams.', 'Gretchen, tell them about the nests.'],
+  starReact: ['Tara, let them breathe. Then ask again.', 'I\'m a Libra. Obviously. Look at me.'],
+  pub: ['Mrs. Murphy\'s! Gretchen and I closed this place once.', 'Darts after? I\'ll lose charmingly.'],
+};
+
+LINES.gretchen.win.push('Monica, darling, did you see that?');
+LINES.gretchen.lose.push('Monica, tell them I meant to do that.');
+LINES.gretchen.poke.push('Monica picked these earrings. She has taste.');
+
+Object.assign(KIN, {
+  'monica>gretchen': {
+    raise: ['Gretchen! Who ARE you tonight?', 'That\'s my girl. Go on, babe!', 'Gretchen raised. Someone write down the date.'],
+    fold: ['Aw, Gretchen. I\'ll put the kettle on.', 'Smart fold, babe. Save it for later.'],
+  },
+  'gretchen>monica': {
+    raise: ['Monica, sweetheart, is that wise?', 'Ooh, my Monica means business!', 'That\'s my best friend, everyone. Terrifying.'],
+    fold: ['Oh, Monica. Come sit by me, dear.', 'Never mind, love. Biscuit?'],
+  },
+});
+
+BANTER.push(
+  [['gretchen', 'Monica, tell them about our cruise.'], ['monica', 'Absolutely not. What happens on the boat...'], ['gretchen', 'Stays on the boat!']],
+  [['monica', 'Gretchen, you\'re humming.'], ['gretchen', 'I am NOT humming.'], ['monica', 'You\'re humming louder.']],
+  [['gretchen', 'Monica knows all my secrets.'], ['monica', 'And I\'m keeping them. For now.']],
+  [['monica', 'Who made the banana bread?'], ['gretchen', 'Me, dear.'], ['monica', 'Then I\'m having three slices.']],
+  [['gretchen', 'Monica, your glasses are darling.'], ['monica', 'You picked them, Gretchen. You always do.']],
+  [['monica', 'Gretchen, it\'s your turn to bring snacks.'], ['gretchen', 'I brought the snacks last time!'], ['monica', 'And they were wonderful. Again, please.']],
+  [['megan', 'Monica! Are you hungry? Thirsty? Both?'], ['monica', 'Both, Megan. Always both.']],
+  [['tara', 'Monica, what\'s your sign?'], ['monica', 'Libra, Tara. Still Libra. Since last week.']],
+  [['rae', 'Monica, why are you always in black?'], ['monica', 'So the crumbs from Gretchen\'s baking show.']],
+);
