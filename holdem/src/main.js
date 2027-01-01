@@ -20,7 +20,7 @@ const HUMAN = 0;
 const MOODS = {
   rae: 'sly', ashley: 'nervous', gretchen: 'happy', tara: 'wink',
   tony: 'happy', seamus: 'happy', austin: 'wink', brandon: 'sly', timothee: 'nervous', matt: 'happy', sian: 'sly', leslie: 'happy',
-  megan: 'happy', john: 'happy', delaney: 'sly', kaela: 'happy', andy: 'wink', casey: 'happy',
+  megan: 'happy', john: 'happy', delaney: 'sly', kaela: 'happy', andy: 'wink', casey: 'happy', monica: 'wink',
 };
 
 const scene = new TableScene($('scene'), PROFILES);

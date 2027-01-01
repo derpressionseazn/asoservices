@@ -99,7 +99,7 @@ test('picked opponents sit down, and empty chairs are filled', () => {
 });
 
 test('family and roommates have words for each other', () => {
-  const homes = [['matt', 'sian'], ['sian', 'tara'], ['leslie', 'ashley', 'seamus'], ['tara', 'rae', 'gretchen']];
+  const homes = [['matt', 'sian'], ['sian', 'tara'], ['leslie', 'ashley', 'seamus'], ['tara', 'rae', 'gretchen'], ['gretchen', 'monica']]; // the last pair are best friends
   const pairs = homes.flatMap((home) => home.flatMap((a) => home.filter((b) => b !== a).map((b) => `${a}>${b}`)));
   for (const pair of pairs) assert.ok(KIN[pair], pair);
   // Tara, Sian and Gretchen's aunts, uncles and cousin.
